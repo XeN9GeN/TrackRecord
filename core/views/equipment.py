@@ -56,7 +56,7 @@ def equipment_detail(request, pk):
         kind = ""
     entries = equipment.log_entries.select_related(
         "machine__model", "author", "contact", "equipment__type", "new_owner", "resolved_by"
-    ).prefetch_related("resolved_issues").order_by("-event_date", "-created_at", "-pk")
+    ).prefetch_related("resolved_issues", "attachments").order_by("-event_date", "-created_at", "-pk")
     present_kinds = set(equipment.log_entries.values_list("kind", flat=True).distinct())
     if kind:
         entries = entries.filter(kind=kind)
@@ -77,7 +77,9 @@ def equipment_write_off(request, pk):
         Equipment.objects.select_related("type").filter(state__in=[EquipmentState.IN_STOCK, EquipmentState.REMOVED]),
         pk=pk,
     )
-    form = EquipmentWriteOffForm(request.POST if request.method == "POST" else None)
+    form = EquipmentWriteOffForm(
+        request.POST if request.method == "POST" else None, request.FILES or None,
+    )
     if request.method == "POST" and form.is_valid():
         try:
             create_log_entry(

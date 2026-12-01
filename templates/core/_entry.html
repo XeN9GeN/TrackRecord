@@ -26,4 +26,26 @@
     <div class="entry-effect muted">{% translate "Resolved by" %} «{{ entry.resolved_by.title }}», {{ entry.resolved_at|date:"d.m.Y" }}</div>
   {% endif %}
   {% if entry.text %}<div class="markdown">{{ entry.text|render_markdown }}</div>{% endif %}
+  {% with attachments=entry.attachments.all %}
+    {% if attachments %}
+      <ul class="entry-attachments" aria-label="{% translate 'Attachments' %}">
+        {% for attachment in attachments %}
+          <li>
+            {% if attachment.kind == "audio" %}
+              <audio src="{% url 'core:attachment_preview' attachment.pk %}" controls preload="none"></audio>
+            {% elif attachment.content_type == "video/mp4" or attachment.content_type == "video/webm" %}
+              <video src="{% url 'core:attachment_preview' attachment.pk %}" controls preload="none"></video>
+            {% endif %}
+            <a href="{% url 'core:attachment_download' attachment.pk %}">
+              {% if attachment.thumbnail_key %}
+                <img src="{% url 'core:attachment_preview' attachment.pk %}" alt="" loading="lazy">
+              {% endif %}
+              {{ attachment.original_name }}
+            </a>
+            <span class="muted">{{ attachment.size|filesizeformat }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
 </li>

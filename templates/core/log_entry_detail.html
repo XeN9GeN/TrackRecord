@@ -8,7 +8,7 @@
 <section class="card">
   <div class="row">
     <span></span>
-    {% if can_amend %}<a class="button" href="{% url 'core:log_entry_amend' entry.pk %}">{% translate "Edit text" %}</a>{% endif %}
+    {% if can_amend %}<a class="button" href="{% url 'core:log_entry_amend' entry.pk %}">{% translate "Edit entry" %}</a>{% endif %}
   </div>
   <ul class="feed">{% include "core/_entry.html" %}</ul>
   <dl class="facts">

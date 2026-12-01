@@ -102,3 +102,4 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_ROOT = env.path("MEDIA_ROOT", default=BASE_DIR / "media")
+ATTACHMENT_USE_X_ACCEL_REDIRECT = env.bool("ATTACHMENT_USE_X_ACCEL_REDIRECT", default=not DEBUG)

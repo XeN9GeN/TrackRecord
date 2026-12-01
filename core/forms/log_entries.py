@@ -2,6 +2,7 @@ from django import forms
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from ..attachments import UPLOAD_LIMIT_MB
 from ..models import (
     TEXT_MAX_LENGTH,
     ContactPerson,
@@ -27,6 +28,27 @@ TEXT_SKELETONS = {
 }
 
 
+class MultipleFileInput(forms.FileInput):
+    allow_multiple_selected = True
+
+
+class AttachmentField(forms.FileField):
+    widget = MultipleFileInput
+
+    def __init__(self):
+        super().__init__(
+            label=_("Attachments"),
+            required=False,
+            help_text=_("Select photos, audio, video or documents, up to %(limit)s MB total.") % {
+                "limit": UPLOAD_LIMIT_MB,
+            },
+        )
+
+    def clean(self, data, initial=None):
+        clean_file = super().clean
+        return [clean_file(upload) for upload in data or ()]
+
+
 class LogEntryContentForm(forms.Form):
     """Common content for machine entries and equipment write-offs."""
 
@@ -43,6 +65,8 @@ class LogEntryContentForm(forms.Form):
         widget=forms.Textarea,
         help_text=_("Plain text or Markdown: **bold**, lists with “-”, links."),
     )
+
+    attachments = AttachmentField()
 
 
 class EquipmentWriteOffForm(LogEntryContentForm):
@@ -103,9 +127,10 @@ class LogEntryForm(LogEntryContentForm):
                     widget=forms.CheckboxSelectMultiple,
                 )
         self.order_fields(["event_date", "source", "contact", "equipment", "software_version",
-                           "new_owner", "new_status", "resolves", "title", "text"])  # fmt: skip
+                           "new_owner", "new_status", "resolves", "title", "text", "attachments"])  # fmt: skip
 
 
 class AmendLogEntryForm(forms.Form):
     title = forms.CharField(label=_("Title"), max_length=200)
     text = forms.CharField(label=_("Description"), required=False, max_length=TEXT_MAX_LENGTH, widget=forms.Textarea)
+    attachments = AttachmentField()

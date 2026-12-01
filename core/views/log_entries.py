@@ -17,7 +17,9 @@ def log_entry_create(request, machine_pk):
     if kind not in FORM_KINDS:
         return render(request, "core/log_entry_kind.html", {"machine": machine, "form_kinds": FORM_KINDS})
     kind = LogKind(kind)
-    form = LogEntryForm(request.POST or None, machine=machine, kind=kind)
+    form = LogEntryForm(
+        request.POST if request.method == "POST" else None, request.FILES or None, machine=machine, kind=kind,
+    )
     if request.method == "POST" and form.is_valid():
         try:
             create_log_entry(author=request.user, machine=machine, kind=kind, **form.cleaned_data)
@@ -48,7 +50,10 @@ def log_entry_amend(request, pk):
     entry = get_object_or_404(LogEntry.objects.select_related("machine__model"), pk=pk)
     if not can_amend(request.user, entry):
         raise PermissionDenied
-    form = AmendLogEntryForm(request.POST or None, initial={"title": entry.title, "text": entry.text})
+    form = AmendLogEntryForm(
+        request.POST if request.method == "POST" else None, request.FILES or None,
+        initial={"title": entry.title, "text": entry.text},
+    )
     if request.method == "POST" and form.is_valid():
         try:
             changed = amend_log_entry(entry, editor=request.user, **form.cleaned_data)
@@ -56,6 +61,6 @@ def log_entry_amend(request, pk):
             form.add_error(None, error)
         else:
             if changed:
-                messages.success(request, _("Entry updated, the previous version is kept."))
+                messages.success(request, _("Entry updated."))
             return redirect("core:log_entry_detail", pk=entry.pk)
     return render(request, "core/log_entry_amend.html", {"entry": entry, "form": form})

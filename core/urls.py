@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import counterparties, equipment, log_entries, machines
+from .views import attachments, counterparties, equipment, log_entries, machines
 
 app_name = "core"
 
@@ -14,5 +14,7 @@ urlpatterns = [
     path("machines/<int:pk>/", machines.machine_detail, name="machine_detail"),
     path("machines/<int:machine_pk>/entries/new/", log_entries.log_entry_create, name="log_entry_create"),
     path("entries/<int:pk>/", log_entries.log_entry_detail, name="log_entry_detail"),
+    path("attachments/<int:pk>/", attachments.attachment_download, name="attachment_download"),
+    path("attachments/<int:pk>/preview/", attachments.attachment_download, {"preview": True}, name="attachment_preview"),
     path("entries/<int:pk>/edit/", log_entries.log_entry_amend, name="log_entry_amend"),
 ]

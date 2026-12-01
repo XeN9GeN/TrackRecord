@@ -67,7 +67,7 @@ def machine_detail(request, pk):
     kind = request.GET.get("kind", "")
     entries = machine.log_entries.select_related(
         "author", "contact", "equipment__type", "new_owner", "resolved_by"
-    ).prefetch_related("resolved_issues")
+    ).prefetch_related("resolved_issues", "attachments")
     if kind in LogKind.values:
         entries = entries.filter(kind=kind)
     installations = LogEntry.objects.filter(

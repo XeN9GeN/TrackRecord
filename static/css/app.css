@@ -218,3 +218,9 @@ textarea { min-height: 12rem; font-family: ui-monospace, "SFMono-Regular", Menlo
 .message { padding: .5rem .75rem; border-radius: 6px; background: var(--accent-soft); margin-bottom: .4rem; }
 .message.success { background: var(--ok-soft); color: var(--ok); }
 .message.error { background: var(--danger-soft); color: var(--danger); }
+
+.entry-attachments { list-style: none; padding: 0; margin: .75rem 0 0; display: grid; gap: .75rem; }
+.entry-attachments li { overflow-wrap: anywhere; }
+.entry-attachments :is(img, audio, video) { display: block; max-width: 100%; margin-bottom: .2rem; }
+.entry-attachments img { max-height: 12rem; border-radius: 6px; }
+.entry-attachments video { width: 20rem; }

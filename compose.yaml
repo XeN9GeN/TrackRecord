@@ -24,6 +24,7 @@ services:
       # The host name is the Compose service, not localhost.
       DATABASE_URL: postgres://${POSTGRES_USER:-trackrecord}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-trackrecord}
       MEDIA_ROOT: /app/media
+      ATTACHMENT_USE_X_ACCEL_REDIRECT: "True"
       STATIC_ROOT: /app/staticfiles
     depends_on:
       db:

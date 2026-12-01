@@ -400,3 +400,35 @@ class LogEntryRevision(models.Model):
 
     def __str__(self):
         return f"{self.log_entry_id} @ {self.edited_at:%d.%m.%Y %H:%M}"
+
+
+class Attachment(models.Model):
+    """Metadata for an immutable file stored outside the database (ADR-0007)."""
+
+    class Kind(models.TextChoices):
+        PHOTO = "photo", _("Photo")
+        SCAN = "scan", _("Scan")
+        VIDEO = "video", _("Video")
+        AUDIO = "audio", _("Audio")
+        DOCUMENT = "document", _("Document")
+
+    log_entry = models.ForeignKey(LogEntry, on_delete=models.PROTECT, related_name="attachments")
+    storage_key = models.CharField(max_length=255, unique=True)
+    original_name = models.CharField(max_length=255)
+    content_type = models.CharField(max_length=127)
+    size = models.PositiveBigIntegerField()
+    sha256 = models.CharField(max_length=64)
+    kind = models.CharField(max_length=16, choices=Kind.choices)
+    thumbnail_key = models.CharField(max_length=255, null=True, blank=True)
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["pk"]
+        verbose_name = _("attachment")
+        verbose_name_plural = _("attachments")
+        constraints = [
+            models.CheckConstraint(condition=Q(size__gt=0), name="attachment_size_positive"),
+            models.CheckConstraint(condition=Q(kind__in=["photo", "scan", "video", "audio", "document"]),
+                                   name="attachment_kind_valid"),
+        ]

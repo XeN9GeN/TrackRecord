@@ -109,3 +109,23 @@ another external port.
 With a non-standard external port, use `proxy_set_header Host $http_host;` and
 `proxy_set_header X-Forwarded-Host $http_host;` in the host nginx. `$host` strips
 the port, so absolute URLs and CSRF origins would point at 443.
+
+## Attachments
+
+Entries accept multiple files in a single submission, up to 24 MiB combined. nginx
+limits the whole request to 25 MiB, including form data. Apply the same
+`client_max_body_size 25m;` setting to any nginx server in front of the application.
+For the host reverse proxy, declare `/protected-media/` as an `internal` location
+with an `alias` pointing to the media directory and
+`add_header X-Content-Type-Options nosniff always;`. Ensure nginx can read the files.
+
+Django issues an internal redirect after authenticating the download. With Django's
+development server, file streaming is enabled by default when `DEBUG=True`.
+Compose always enables the nginx redirect.
+
+After a restore, check that originals match their stored checksums and that the
+media directory contains the expected files:
+
+```bash
+docker compose exec web python manage.py check_attachments
+```
