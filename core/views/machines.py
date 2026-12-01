@@ -1,0 +1,94 @@
+from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.db.models import Count, Exists, OuterRef, Q, Subquery, Value
+from django.db.models.functions import Concat, Trim
+from django.shortcuts import get_object_or_404, render
+
+from ..forms import MachineFilterForm
+from ..models import Equipment, IssueStatus, LogEntry, LogKind, Machine
+from .directory import filter_last_contact, list_context
+
+
+@login_required
+def machine_list(request):
+    form = MachineFilterForm(request.GET)
+    form.is_valid()
+    filters = form.cleaned_data
+    machines = Machine.objects.select_related("model", "current_owner").annotate(
+        open_issues=Count("log_entries", filter=Q(log_entries__issue_status=IssueStatus.OPEN))
+    )
+    for term in filters.get("q", "").split():
+        equipment = Equipment.objects.filter(current_machine=OuterRef("pk")).filter(
+            Q(serial_number__icontains=term) | Q(type__name__icontains=term)
+        )
+        machines = machines.filter(
+            Q(factory_number__icontains=term)
+            | Q(model__name__icontains=term)
+            | Q(current_owner__name__icontains=term)
+            | Q(current_owner__region__icontains=term)
+            | Q(Exists(equipment))
+        )
+    if filters.get("status"):
+        machines = machines.filter(status=filters["status"])
+    if filters.get("model"):
+        machines = machines.filter(model=filters["model"])
+    if filters.get("owner") == "unassigned":
+        machines = machines.filter(current_owner__isnull=True)
+    elif filters.get("owner"):
+        machines = machines.filter(current_owner_id=filters["owner"])
+    if filters.get("region"):
+        machines = machines.filter(current_owner__region=filters["region"])
+    if filters.get("issues"):
+        if filters["issues"] == "yes":
+            machines = machines.filter(open_issues__gt=0)
+        else:
+            machines = machines.filter(open_issues=0)
+    installed = Equipment.objects.filter(current_machine=OuterRef("pk"))
+    if filters.get("equipment") == "yes":
+        machines = machines.filter(Exists(installed))
+    elif filters.get("equipment") == "no":
+        machines = machines.filter(~Exists(installed))
+    if filters.get("equipment_type"):
+        machines = machines.filter(Exists(installed.filter(type=filters["equipment_type"])))
+    machines = filter_last_contact(machines, filters)
+    context = list_context(request, machines, form, "machines", {
+        "machine": ("model__name", "factory_number"), "number": ("factory_number", "model__name"),
+        "owner": ("current_owner__name", "model__name", "factory_number"),
+        "region": ("current_owner__region", "model__name", "factory_number"),
+        "issues": ("open_issues", "model__name", "factory_number"),
+        "contact": ("last_contact_at", "model__name", "factory_number"),
+    }, "machine")
+    return render(request, "core/machine_list.html", context)
+
+
+@login_required
+def machine_detail(request, pk):
+    machine = get_object_or_404(Machine.objects.select_related("model", "current_owner"), pk=pk)
+    kind = request.GET.get("kind", "")
+    entries = machine.log_entries.select_related(
+        "author", "contact", "equipment__type", "new_owner", "resolved_by"
+    ).prefetch_related("resolved_issues")
+    if kind in LogKind.values:
+        entries = entries.filter(kind=kind)
+    installations = LogEntry.objects.filter(
+        equipment=OuterRef("pk"), machine=machine, kind=LogKind.EQUIPMENT_INSTALL
+    ).order_by("-event_date", "-created_at")
+    installed = machine.installed_equipment.select_related("type").annotate(
+        installed_on=Subquery(installations.values("event_date")[:1]),
+        installed_by=Subquery(
+            installations.annotate(
+                name=Trim(Concat("author__first_name", Value(" "), "author__last_name"))
+            ).values("name")[:1]
+        ),
+    )
+    present_kinds = set(machine.log_entries.values_list("kind", flat=True).distinct())
+    context = {
+        "machine": machine,
+        "contacts": machine.current_owner.contacts.filter(is_active=True) if machine.current_owner else [],
+        "installed": installed,
+        "open_issues": machine.log_entries.filter(issue_status=IssueStatus.OPEN).defer("text"),
+        "page": Paginator(entries, 30).get_page(request.GET.get("page")),
+        "kind_filter": [(value, label) for value, label in LogKind.choices if value in present_kinds],
+        "selected_kind": kind,
+    }
+    return render(request, "core/machine_detail.html", context)

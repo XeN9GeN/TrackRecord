@@ -350,7 +350,7 @@ def test_write_off_handles_installation_between_form_validation_and_save(
         )
         return create_log_entry(**kwargs)
 
-    monkeypatch.setattr("core.views.create_log_entry", install_then_write_off)
+    monkeypatch.setattr("core.views.equipment.create_log_entry", install_then_write_off)
     response = client_logged_in.post(reverse("core:equipment_write_off", args=[equipment.pk]), {
         "event_date": timezone.localdate().isoformat(), "source": "other", "title": "Failed",
     })
