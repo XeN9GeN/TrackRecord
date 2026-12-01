@@ -2,7 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Exists, Max, OuterRef, Q
 from django.shortcuts import get_object_or_404, render
 
-from ..forms import CounterpartyFilterForm
+from ..forms.directory import CounterpartyFilterForm
 from ..models import ContactPerson, Counterparty, IssueStatus, Machine
 from .directory import filter_last_contact, list_context
 

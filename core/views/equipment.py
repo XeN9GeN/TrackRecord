@@ -6,7 +6,8 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 
-from ..forms import EquipmentFilterForm, EquipmentWriteOffForm
+from ..forms.directory import EquipmentFilterForm
+from ..forms.log_entries import EquipmentWriteOffForm
 from ..models import Equipment, EquipmentState, LogEntry, LogKind
 from ..services import create_log_entry
 from .directory import list_context

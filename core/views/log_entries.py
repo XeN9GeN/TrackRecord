@@ -4,7 +4,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 
-from ..forms import FORM_KINDS, AmendLogEntryForm, LogEntryForm
+from ..forms.log_entries import FORM_KINDS, AmendLogEntryForm, LogEntryForm
 from ..models import LogEntry, LogKind, Machine
 from ..services import amend_log_entry, can_amend, create_log_entry
 

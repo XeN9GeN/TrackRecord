@@ -33,7 +33,10 @@ cp .env.example .env
 
 ```
 config/     Django settings, root urls, wsgi
-core/       the application: models, services, markdown, forms, views, admin, templates, tests
+core/       the application: models, services, markdown, admin, URL configuration
+core/views/ HTTP handlers grouped by feature and shared directory list helpers
+core/forms/ directory filters and log entry forms
+core/tests/ application tests
 templates/  base template and login page
 static/     CSS and JS; third-party browser libraries only in static/vendor/ (no CDNs)
 locale/     Russian translation catalog (locale/ru/LC_MESSAGES/django.po)

@@ -4,7 +4,7 @@ from django.db.models import Count, Exists, OuterRef, Q, Subquery, Value
 from django.db.models.functions import Concat, Trim
 from django.shortcuts import get_object_or_404, render
 
-from ..forms import MachineFilterForm
+from ..forms.directory import MachineFilterForm
 from ..models import Equipment, IssueStatus, LogEntry, LogKind, Machine
 from .directory import filter_last_contact, list_context
 
