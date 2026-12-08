@@ -11,7 +11,16 @@ from .directory import filter_last_contact, list_context
 def counterparty_list(request):
     form = CounterpartyFilterForm(request.GET)
     form.is_valid()
-    filters = form.cleaned_data
+    counterparties = _counterparty_queryset(form.cleaned_data)
+    context = list_context(request, counterparties, form, "counterparties", {
+        "name": ("name",), "inn": ("inn", "name"), "region": ("region", "name"),
+        "machines": ("machine_count", "name"), "contacts": ("active_contact_count", "name"),
+        "contact": ("last_contact_at", "name"),
+    }, "name")
+    return render(request, "core/counterparty_list.html", context)
+
+
+def _counterparty_queryset(filters):
     counterparties = Counterparty.objects.defer("notes").annotate(
         machine_count=Count("machines", distinct=True),
         active_contact_count=Count("contacts", filter=Q(contacts__is_active=True), distinct=True),
@@ -42,13 +51,7 @@ def counterparty_list(request):
             counterparties = counterparties.filter(active_contact_count__gt=0)
         else:
             counterparties = counterparties.filter(active_contact_count=0)
-    counterparties = filter_last_contact(counterparties, filters)
-    context = list_context(request, counterparties, form, "counterparties", {
-        "name": ("name",), "inn": ("inn", "name"), "region": ("region", "name"),
-        "machines": ("machine_count", "name"), "contacts": ("active_contact_count", "name"),
-        "contact": ("last_contact_at", "name"),
-    }, "name")
-    return render(request, "core/counterparty_list.html", context)
+    return filter_last_contact(counterparties, filters)
 
 
 @login_required
