@@ -121,9 +121,18 @@ class TestIssues:
         assert second.issue_status == IssueStatus.OPEN
 
     def test_cannot_resolve_issue_of_another_machine(self, engineer, machine, other_machine):
-        issue = create_log_entry(author=engineer, machine=other_machine, kind=LogKind.ISSUE, title="A")
+        local_issue = create_log_entry(author=engineer, machine=machine, kind=LogKind.ISSUE, title="A")
+        other_issue = create_log_entry(author=engineer, machine=other_machine, kind=LogKind.ISSUE, title="B")
         with pytest.raises(ValidationError):
-            create_log_entry(author=engineer, machine=machine, kind=LogKind.MAINTENANCE, title="Fix", resolves=[issue])
+            create_log_entry(
+                author=engineer, machine=machine, kind=LogKind.MAINTENANCE, title="Fix",
+                resolves=[local_issue, other_issue],
+            )
+        local_issue.refresh_from_db()
+        other_issue.refresh_from_db()
+        assert local_issue.issue_status == IssueStatus.OPEN
+        assert other_issue.issue_status == IssueStatus.OPEN
+        assert not machine.log_entries.filter(kind=LogKind.MAINTENANCE).exists()
 
     def test_cannot_resolve_twice(self, engineer, machine):
         issue = create_log_entry(author=engineer, machine=machine, kind=LogKind.ISSUE, title="A")

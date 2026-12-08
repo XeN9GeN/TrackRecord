@@ -106,14 +106,7 @@ def create_log_entry(
                 entry.is_issue = True
                 entry.issue_status = IssueStatus.OPEN
             case LogKind.MAINTENANCE:
-                issues = list(
-                    LogEntry.objects.select_for_update().filter(pk__in=[issue.pk for issue in resolves]).order_by("pk")
-                )
-                for issue in issues:
-                    if issue.machine_id != machine.pk or not issue.is_open_issue:
-                        raise ValidationError(
-                            _("“%(title)s” is not an open issue of this machine.") % {"title": issue.title}
-                        )
+                issues = _lock_open_issues(machine, resolves)
             case _ if kind in EQUIPMENT_KINDS:
                 _apply_equipment_transition(entry, equipment, machine, software_version)
             case LogKind.OWNERSHIP_CHANGE:
@@ -146,6 +139,15 @@ def create_log_entry(
             issue.save(update_fields=["issue_status", "resolved_by", "resolved_at"])
         save_attachments(entry, author, attachments, stored_keys)
         return entry
+
+
+def _lock_open_issues(machine, resolves):
+    issue_ids = [issue.pk for issue in resolves]
+    issues = list(LogEntry.objects.select_for_update().filter(pk__in=issue_ids).order_by("pk"))
+    for issue in issues:
+        if issue.machine_id != machine.pk or not issue.is_open_issue:
+            raise ValidationError(_("“%(title)s” is not an open issue of this machine.") % {"title": issue.title})
+    return issues
 
 
 def _apply_equipment_transition(entry, equipment, machine, software_version):
