@@ -17,7 +17,19 @@ from .directory import list_context
 def equipment_list(request):
     form = EquipmentFilterForm(request.GET)
     form.is_valid()
-    filters = form.cleaned_data
+    equipment = _equipment_queryset(form.cleaned_data)
+    context = list_context(request, equipment, form, "equipment", {
+        "type": ("type__name", "serial_number"), "serial": ("serial_number", "type__name"),
+        "year": ("production_year", "type__name", "serial_number"),
+        "software": ("software_version", "type__name", "serial_number"),
+        "state": ("state", "type__name", "serial_number"),
+        "machine": ("current_machine__model__name", "current_machine__factory_number", "serial_number"),
+        "owner": ("current_machine__current_owner__name", "type__name", "serial_number"),
+    }, "type")
+    return render(request, "core/equipment_list.html", context)
+
+
+def _equipment_queryset(filters):
     equipment = Equipment.objects.select_related("type", "current_machine__model", "current_machine__current_owner")
     for term in filters.get("q", "").split():
         equipment = equipment.filter(
@@ -35,15 +47,7 @@ def equipment_list(request):
         equipment = equipment.filter(current_machine=filters["machine"])
     if filters.get("owner"):
         equipment = equipment.filter(current_machine__current_owner=filters["owner"])
-    context = list_context(request, equipment, form, "equipment", {
-        "type": ("type__name", "serial_number"), "serial": ("serial_number", "type__name"),
-        "year": ("production_year", "type__name", "serial_number"),
-        "software": ("software_version", "type__name", "serial_number"),
-        "state": ("state", "type__name", "serial_number"),
-        "machine": ("current_machine__model__name", "current_machine__factory_number", "serial_number"),
-        "owner": ("current_machine__current_owner__name", "type__name", "serial_number"),
-    }, "type")
-    return render(request, "core/equipment_list.html", context)
+    return equipment
 
 
 @login_required
