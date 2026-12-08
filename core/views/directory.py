@@ -24,6 +24,17 @@ def list_context(request, objects, form, name, sort_fields, default_sort):
     descending = filters.get("direction") == "desc"
     ordering = [F(field).desc(nulls_last=True) if descending else F(field).asc(nulls_last=True) for field in fields]
     page = Paginator(objects.order_by(*ordering, "pk"), filters.get("per_page") or 25).get_page(request.GET.get("page"))
+    active_filters = _build_active_filters(form, request.GET)
+    additional_names = {field for _, names in form.additional_filter_groups for field in names}
+    return {
+        "filter_form": form, name: page.object_list, "query": filters.get("q", ""), "page": page,
+        "active_filters": active_filters,
+        "additional_filter_count": sum(item["name"] in additional_names for item in active_filters),
+    }
+
+
+def _build_active_filters(form, query_params):
+    filters = form.cleaned_data
     active_filters = []
     for field in form:
         value = filters.get(field.name)
@@ -34,13 +45,8 @@ def list_context(request, objects, form, name, sort_fields, default_sort):
         else:
             choices = {str(key): label for key, label in getattr(field.field, "choices", ())}
             label = choices.get(str(value), value)
-        params = request.GET.copy()
+        params = query_params.copy()
         params.pop(field.name, None)
         params.pop("page", None)
         active_filters.append({"name": field.name, "label": field.label, "value": label, "url": "?" + params.urlencode()})
-    additional_names = {field for _, names in form.additional_filter_groups for field in names}
-    return {
-        "filter_form": form, name: page.object_list, "query": filters.get("q", ""), "page": page,
-        "active_filters": active_filters,
-        "additional_filter_count": sum(item["name"] in additional_names for item in active_filters),
-    }
+    return active_filters
