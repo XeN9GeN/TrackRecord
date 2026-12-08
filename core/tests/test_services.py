@@ -180,16 +180,18 @@ class TestEquipment:
 
     def test_software_update(self, engineer, machine, equipment):
         install(engineer, machine, equipment, "1.0")
-        create_log_entry(
+        entry = create_log_entry(
             author=engineer,
             machine=machine,
             kind=LogKind.SOFTWARE_UPDATE,
             title="Updated",
             equipment=equipment,
-            software_version="1.1",
+            software_version=" 1.1 ",
         )
         equipment.refresh_from_db()
+        entry.refresh_from_db()
         assert equipment.software_version == "1.1"
+        assert entry.software_version == equipment.software_version
 
     def test_software_update_requires_new_version(self, engineer, machine, equipment):
         install(engineer, machine, equipment, "1.0")

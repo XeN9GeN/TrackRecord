@@ -114,36 +114,8 @@ def create_log_entry(
                         raise ValidationError(
                             _("“%(title)s” is not an open issue of this machine.") % {"title": issue.title}
                         )
-            case LogKind.EQUIPMENT_INSTALL:
-                if equipment.state not in (EquipmentState.IN_STOCK, EquipmentState.REMOVED):
-                    raise ValidationError(
-                        _("%(equipment)s cannot be installed: it is %(state)s.")
-                        % {"equipment": equipment, "state": equipment.get_state_display()}
-                    )
-                entry.software_version = software_version or equipment.software_version
-                equipment.state = EquipmentState.INSTALLED
-                equipment.current_machine = machine
-                equipment.software_version = entry.software_version
-            case LogKind.EQUIPMENT_REMOVAL:
-                _require_installed_on(equipment, machine)
-                equipment.state = EquipmentState.REMOVED
-                equipment.current_machine = None
-            case LogKind.EQUIPMENT_WRITE_OFF:
-                if equipment.state == EquipmentState.WRITTEN_OFF:
-                    raise ValidationError(_("%(equipment)s is already written off.") % {"equipment": equipment})
-                if equipment.state == EquipmentState.INSTALLED or machine is not None:
-                    # Installed equipment is written off together with its machine (ADR-0011).
-                    _require_installed_on(equipment, machine)
-                equipment.state = EquipmentState.WRITTEN_OFF
-                equipment.current_machine = None
-            case LogKind.SOFTWARE_UPDATE:
-                _require_installed_on(equipment, machine)
-                if not software_version:
-                    raise ValidationError(_("Software version is required."))
-                if software_version == equipment.software_version:
-                    raise ValidationError(_("This software version is already installed."))
-                entry.software_version = software_version
-                equipment.software_version = software_version
+            case _ if kind in EQUIPMENT_KINDS:
+                _apply_equipment_transition(entry, equipment, machine, software_version)
             case LogKind.OWNERSHIP_CHANGE:
                 if new_owner is None:
                     raise ValidationError(_("New owner is required."))
@@ -174,6 +146,40 @@ def create_log_entry(
             issue.save(update_fields=["issue_status", "resolved_by", "resolved_at"])
         save_attachments(entry, author, attachments, stored_keys)
         return entry
+
+
+def _apply_equipment_transition(entry, equipment, machine, software_version):
+    match entry.kind:
+        case LogKind.EQUIPMENT_INSTALL:
+            if equipment.state not in (EquipmentState.IN_STOCK, EquipmentState.REMOVED):
+                raise ValidationError(
+                    _("%(equipment)s cannot be installed: it is %(state)s.")
+                    % {"equipment": equipment, "state": equipment.get_state_display()}
+                )
+            entry.software_version = software_version or equipment.software_version
+            equipment.state = EquipmentState.INSTALLED
+            equipment.current_machine = machine
+            equipment.software_version = entry.software_version
+        case LogKind.EQUIPMENT_REMOVAL:
+            _require_installed_on(equipment, machine)
+            equipment.state = EquipmentState.REMOVED
+            equipment.current_machine = None
+        case LogKind.EQUIPMENT_WRITE_OFF:
+            if equipment.state == EquipmentState.WRITTEN_OFF:
+                raise ValidationError(_("%(equipment)s is already written off.") % {"equipment": equipment})
+            if equipment.state == EquipmentState.INSTALLED or machine is not None:
+                # Installed equipment is written off together with its machine (ADR-0011).
+                _require_installed_on(equipment, machine)
+            equipment.state = EquipmentState.WRITTEN_OFF
+            equipment.current_machine = None
+        case LogKind.SOFTWARE_UPDATE:
+            _require_installed_on(equipment, machine)
+            if not software_version:
+                raise ValidationError(_("Software version is required."))
+            if software_version == equipment.software_version:
+                raise ValidationError(_("This software version is already installed."))
+            entry.software_version = software_version
+            equipment.software_version = software_version
 
 
 def can_amend(user, entry):
