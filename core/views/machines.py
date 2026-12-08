@@ -17,8 +17,9 @@ def machine_list(request):
     machines = Machine.objects.select_related("model", "current_owner").annotate(
         open_issues=Count("log_entries", filter=Q(log_entries__issue_status=IssueStatus.OPEN))
     )
+    installed = Equipment.objects.filter(current_machine=OuterRef("pk"))
     for term in filters.get("q", "").split():
-        equipment = Equipment.objects.filter(current_machine=OuterRef("pk")).filter(
+        matching_equipment = installed.filter(
             Q(serial_number__icontains=term) | Q(type__name__icontains=term)
         )
         machines = machines.filter(
@@ -26,7 +27,7 @@ def machine_list(request):
             | Q(model__name__icontains=term)
             | Q(current_owner__name__icontains=term)
             | Q(current_owner__region__icontains=term)
-            | Q(Exists(equipment))
+            | Q(Exists(matching_equipment))
         )
     if filters.get("status"):
         machines = machines.filter(status=filters["status"])
@@ -43,7 +44,6 @@ def machine_list(request):
             machines = machines.filter(open_issues__gt=0)
         else:
             machines = machines.filter(open_issues=0)
-    installed = Equipment.objects.filter(current_machine=OuterRef("pk"))
     if filters.get("equipment") == "yes":
         machines = machines.filter(Exists(installed))
     elif filters.get("equipment") == "no":
