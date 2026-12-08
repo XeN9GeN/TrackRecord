@@ -13,7 +13,18 @@ from .directory import filter_last_contact, list_context
 def machine_list(request):
     form = MachineFilterForm(request.GET)
     form.is_valid()
-    filters = form.cleaned_data
+    machines = _machine_queryset(form.cleaned_data)
+    context = list_context(request, machines, form, "machines", {
+        "machine": ("model__name", "factory_number"), "number": ("factory_number", "model__name"),
+        "owner": ("current_owner__name", "model__name", "factory_number"),
+        "region": ("current_owner__region", "model__name", "factory_number"),
+        "issues": ("open_issues", "model__name", "factory_number"),
+        "contact": ("last_contact_at", "model__name", "factory_number"),
+    }, "machine")
+    return render(request, "core/machine_list.html", context)
+
+
+def _machine_queryset(filters):
     machines = Machine.objects.select_related("model", "current_owner").annotate(
         open_issues=Count("log_entries", filter=Q(log_entries__issue_status=IssueStatus.OPEN))
     )
@@ -50,15 +61,7 @@ def machine_list(request):
         machines = machines.filter(~Exists(installed))
     if filters.get("equipment_type"):
         machines = machines.filter(Exists(installed.filter(type=filters["equipment_type"])))
-    machines = filter_last_contact(machines, filters)
-    context = list_context(request, machines, form, "machines", {
-        "machine": ("model__name", "factory_number"), "number": ("factory_number", "model__name"),
-        "owner": ("current_owner__name", "model__name", "factory_number"),
-        "region": ("current_owner__region", "model__name", "factory_number"),
-        "issues": ("open_issues", "model__name", "factory_number"),
-        "contact": ("last_contact_at", "model__name", "factory_number"),
-    }, "machine")
-    return render(request, "core/machine_list.html", context)
+    return filter_last_contact(machines, filters)
 
 
 @login_required
