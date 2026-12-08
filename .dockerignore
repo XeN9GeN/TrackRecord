@@ -10,3 +10,7 @@ staticfiles
 README.md
 docs
 core/tests
+.agents
+.aws
+.codex
+agentIsolatedSandbox
