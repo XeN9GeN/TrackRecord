@@ -1,4 +1,4 @@
-Django>=5.2,<6
+Django>=5.2.20,<6
 psycopg[binary]>=3.2
 django-simple-history>=3.7
 django-axes>=7.0

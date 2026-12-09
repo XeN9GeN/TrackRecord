@@ -1,11 +1,11 @@
 from datetime import date
 
 import pytest
-from django.contrib.auth.models import Group
+from django.contrib.auth.models import Group, Permission, User
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
-from core.models import ContactPerson, LogKind, MachineStatus
+from core.models import ContactPerson, LogEntryRevision, LogKind, MachineStatus
 from core.roles import ADMINISTRATOR
 from core.services import create_log_entry
 
@@ -146,16 +146,14 @@ def test_counterparty_page_not_found(client_logged_in):
     assert client_logged_in.get(reverse("core:counterparty_detail", args=[999999])).status_code == 404
 
 
-def test_revoked_amendment_permission_hides_link_and_blocks_requests(client_logged_in, engineer, machine):
+def test_revoked_role_blocks_reading_and_amendment(client_logged_in, engineer, machine):
     entry = create_log_entry(author=engineer, machine=machine, kind=LogKind.ISSUE, title="Stalls")
     edit_url = reverse("core:log_entry_amend", args=[entry.pk])
     detail_url = reverse("core:log_entry_detail", args=[entry.pk])
     assert edit_url in client_logged_in.get(detail_url).content.decode()
     engineer.groups.clear()
     response = client_logged_in.get(detail_url)
-    assert response.status_code == 200
-    assert not response.context["can_amend"]
-    assert edit_url not in response.content.decode()
+    assert response.status_code == 403
     assert client_logged_in.get(edit_url).status_code == 403
     assert client_logged_in.post(edit_url, {"title": "Changed", "text": "Changed"}).status_code == 403
     entry.refresh_from_db()
@@ -294,18 +292,38 @@ def test_other_user_cannot_amend(client, engineer, machine):
     assert response.status_code == 403
 
 
-def test_seed_demo_fills_empty_database(db, client):
-    from django.core.management import call_command
+def test_roleless_user_cannot_read_directories(client, engineer, machine, equipment, counterparty):
+    client.force_login(engineer)
+    for route, args in (
+        ("home", []),
+        ("machine_detail", [machine.pk]),
+        ("equipment_list", []),
+        ("equipment_detail", [equipment.pk]),
+        ("counterparty_list", []),
+        ("counterparty_detail", [counterparty.pk]),
+    ):
+        assert client.get(reverse(f"core:{route}", args=args)).status_code == 403
 
-    from core.models import Machine
 
-    call_command("seed_demo", password="x-demo-pass-1")
-    machine = Machine.objects.get(factory_number="67")
-    assert machine.current_owner is not None
-    assert machine.log_entries.filter(issue_status="open").count() == 2
-    from django.contrib.auth.models import User
+def test_entry_revisions_are_paginated_and_require_permission(client_logged_in, engineer, machine):
+    entry = create_log_entry(author=engineer, machine=machine, kind=LogKind.ISSUE, title="Latest")
+    revisions = LogEntryRevision.objects.bulk_create(
+        LogEntryRevision(
+            log_entry=entry, edited_by=engineer, edited_at=entry.created_at, title=f"Revision {i}",
+        )
+        for i in range(12)
+    )
+    url = reverse("core:log_entry_detail", args=[entry.pk])
+    first_page = client_logged_in.get(url)
+    assert [revision.pk for revision in first_page.context["revisions"]] == [r.pk for r in reversed(revisions[2:])]
+    assert "?page=2" in first_page.content.decode()
+    second_page = client_logged_in.get(url, {"page": 2})
+    assert [revision.pk for revision in second_page.context["revisions"]] == [r.pk for r in reversed(revisions[:2])]
 
-    ivanov = User.objects.get(username="ivanov")
-    assert ivanov.check_password("x-demo-pass-1")
-    client.force_login(ivanov)
-    assert client.get(reverse("core:machine_detail", args=[machine.pk])).status_code == 200
+    viewer = User.objects.create_user("entry-viewer")
+    viewer.user_permissions.add(Permission.objects.get(content_type__app_label="core", codename="view_logentry"))
+    client_logged_in.force_login(viewer)
+    response = client_logged_in.get(url)
+    assert response.status_code == 200
+    assert response.context["revisions"] is None
+    assert b"Revision 0" not in response.content

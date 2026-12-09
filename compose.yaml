@@ -26,6 +26,9 @@ services:
       MEDIA_ROOT: /app/media
       ATTACHMENT_USE_X_ACCEL_REDIRECT: "True"
       STATIC_ROOT: /app/staticfiles
+      TRUST_PROXY_HEADERS: "True"
+      SECURE_COOKIES: "False"
+      SECURE_SSL_REDIRECT: "False"
     depends_on:
       db:
         condition: service_healthy
@@ -39,9 +42,10 @@ services:
     depends_on:
       - web
     ports:
-      - "80:80"
+      - "127.0.0.1:8080:80"
     volumes:
       - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/nginx-upload-limits.conf:/etc/nginx/conf.d/upload-limits.conf:ro
       - staticfiles:/staticfiles:ro
       - media:/media:ro
 

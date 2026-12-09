@@ -3,9 +3,39 @@ from io import StringIO
 import pytest
 from django.contrib.auth.models import Group, User
 from django.core.management import call_command
+from django.core.management.base import CommandError
 
 from core.models import ContactPerson, Counterparty, Equipment, LogEntry, LogKind, Machine
 from core.roles import ENGINEER
+
+
+@pytest.mark.django_db
+def test_initial_demo_seed_requires_explicit_demo_mode(settings):
+    settings.DEMO_MODE = False
+    with pytest.raises(CommandError, match="requires DEMO_MODE"):
+        call_command("seed_demo")
+    assert not User.objects.exists()
+    assert not Machine.objects.exists()
+
+
+@pytest.mark.django_db
+def test_initial_demo_seed_creates_only_inactive_authors(settings):
+    settings.DEMO_MODE = True
+    administrator = User.objects.create_superuser("admin")
+    output = StringIO()
+    call_command("seed_demo", stdout=output)
+    machine = Machine.objects.get(factory_number="67")
+    assert machine.current_owner is not None
+    assert machine.log_entries.filter(issue_status="open").count() == 2
+    imported = User.objects.exclude(pk=administrator.pk)
+    assert imported.count() == 3
+    for author in imported:
+        assert not author.is_active
+        assert not author.is_staff
+        assert not author.is_superuser
+        assert not author.has_usable_password()
+        assert author.log_entries.exists()
+    assert "password" not in output.getvalue().lower()
 
 
 @pytest.mark.django_db

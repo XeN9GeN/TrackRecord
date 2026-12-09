@@ -1,4 +1,4 @@
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.core.paginator import Paginator
 from django.db.models import Count, Exists, OuterRef, Q, Subquery, Value
 from django.db.models.functions import Concat, Trim
@@ -10,6 +10,7 @@ from .directory import filter_last_contact, list_context
 
 
 @login_required
+@permission_required("core.view_machine", raise_exception=True)
 def machine_list(request):
     form = MachineFilterForm(request.GET)
     form.is_valid()
@@ -65,6 +66,7 @@ def _machine_queryset(filters):
 
 
 @login_required
+@permission_required(("core.view_machine", "core.view_logentry", "core.view_contactperson"), raise_exception=True)
 def machine_detail(request, pk):
     machine = get_object_or_404(Machine.objects.select_related("model", "current_owner"), pk=pk)
     kind = request.GET.get("kind", "")

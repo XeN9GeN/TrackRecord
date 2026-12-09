@@ -2,6 +2,8 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
+from django.urls import reverse
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from simple_history.admin import SimpleHistoryAdmin
 
@@ -11,7 +13,6 @@ from .models import (
     Equipment,
     EquipmentType,
     LogEntry,
-    LogEntryRevision,
     Machine,
     MachineModel,
 )
@@ -126,17 +127,6 @@ class EquipmentAdmin(StateHistoryAdmin):
     readonly_fields = ["state", "current_machine", "software_version"]
 
 
-class LogEntryRevisionInline(admin.TabularInline):
-    model = LogEntryRevision
-    extra = 0
-    can_delete = False
-    fields = ["edited_at", "edited_by", "title", "text"]
-    readonly_fields = fields
-
-    def has_add_permission(self, request, obj=None):
-        return False
-
-
 @admin.register(LogEntry)
 class LogEntryAdmin(admin.ModelAdmin):
     """Read-only: entries are created and amended in the application, never deleted (ADR-0002)."""
@@ -146,7 +136,20 @@ class LogEntryAdmin(admin.ModelAdmin):
     search_fields = ["title", "machine__factory_number"]
     date_hierarchy = "event_date"
     exclude = ["search_vector"]
-    inlines = [LogEntryRevisionInline]
+    readonly_fields = ["entry_history"]
+
+    @admin.display(description=_("Previous versions"))
+    def entry_history(self, obj):
+        return format_html(
+            '<a href="{}#previous-versions">{}</a>',
+            reverse("core:log_entry_detail", args=[obj.pk]),
+            _("Previous versions"),
+        )
+
+    def get_readonly_fields(self, request, obj=None):
+        if not request.user.has_perm("core.view_logentryrevision"):
+            return ()
+        return self.readonly_fields
 
     def has_add_permission(self, request):
         return False

@@ -1,8 +1,8 @@
 {
   "users": [
-    {"username": "ivanov", "first_name": "Алексей", "last_name": "Иванов", "group": "Engineer"},
-    {"username": "petrova", "first_name": "Мария", "last_name": "Петрова", "group": "Engineer"},
-    {"username": "admin", "first_name": "Сергей", "last_name": "Кузнецов", "group": "Administrator", "superuser": true}
+    {"username": "ivanov", "first_name": "Алексей", "last_name": "Иванов"},
+    {"username": "petrova", "first_name": "Мария", "last_name": "Петрова"},
+    {"username": "admin", "first_name": "Сергей", "last_name": "Кузнецов"}
   ],
   "counterparties": [
     {

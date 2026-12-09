@@ -14,6 +14,7 @@ from .directory import list_context
 
 
 @login_required
+@permission_required("core.view_equipment", raise_exception=True)
 def equipment_list(request):
     form = EquipmentFilterForm(request.GET)
     form.is_valid()
@@ -51,6 +52,7 @@ def _equipment_queryset(filters):
 
 
 @login_required
+@permission_required(("core.view_equipment", "core.view_logentry"), raise_exception=True)
 def equipment_detail(request, pk):
     equipment = get_object_or_404(
         Equipment.objects.select_related("type", "current_machine__model", "current_machine__current_owner"), pk=pk
@@ -75,7 +77,7 @@ def equipment_detail(request, pk):
 
 
 @login_required
-@permission_required("core.add_logentry", raise_exception=True)
+@permission_required(("core.view_equipment", "core.view_logentry", "core.add_logentry"), raise_exception=True)
 def equipment_write_off(request, pk):
     equipment = get_object_or_404(
         Equipment.objects.select_related("type").filter(state__in=[EquipmentState.IN_STOCK, EquipmentState.REMOVED]),

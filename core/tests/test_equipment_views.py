@@ -299,7 +299,7 @@ def test_write_off_requires_login_and_add_permission(client, equipment, method):
     user = User.objects.create_user("reader")
     client.force_login(user)
     assert getattr(client, method)(url).status_code == 403
-    assert url not in client.get(reverse("core:equipment_detail", args=[equipment.pk])).content.decode()
+    assert client.get(reverse("core:equipment_detail", args=[equipment.pk])).status_code == 403
     equipment.refresh_from_db()
     assert equipment.state == EquipmentState.IN_STOCK
     assert not equipment.log_entries.exists()

@@ -1,12 +1,10 @@
 # Docker deployment
 
-The production stack is defined in [`compose.yaml`](../compose.yaml): PostgreSQL 16, Django
-under gunicorn, and nginx. PostgreSQL data, uploaded media and collected static files are named
-Docker volumes. nginx is the only service published on the host.
-
-On a host that already runs nginx as the TLS terminator, [`compose.override.yaml`](../compose.override.yaml)
-puts the container nginx behind the `container-edge` profile, publishes the web container on
-`127.0.0.1:8000` and bind-mounts `media/` and `staticfiles/` so the host nginx can serve them.
+[`compose.yaml`](../compose.yaml) defines PostgreSQL 16, Django under Gunicorn and a local
+HTTP edge on `127.0.0.1:8080`. It keeps PostgreSQL data, media and collected static files in
+named volumes. For a network deployment, the default [`compose.override.yaml`](../compose.override.yaml)
+uses the host nginx for TLS, binds Gunicorn to `127.0.0.1:8000` and shares `media/` and
+`staticfiles/` with the host.
 
 ## First start
 
@@ -21,17 +19,16 @@ cp .env.example .env
 The `web` service overrides `DATABASE_URL` for the container network and connects to the `db`
 service. The `DATABASE_URL` value in `.env` remains suitable for local development.
 
-Start the stack:
+For local HTTP development, start the base stack and open `http://127.0.0.1:8080/`.
 
 ```bash
-docker compose build
-docker compose up -d
-docker compose ps
-docker compose logs -f web
+docker compose -f compose.yaml up -d --build
+docker compose -f compose.yaml ps
 ```
 
-The web container runs migrations, compiles the Russian catalog and collects static files before
-starting gunicorn. Open `http://<host>/` after the `web` and `nginx` services are healthy.
+For a network deployment, configure the [host reverse proxy](#host-reverse-proxy) and run
+`docker compose up -d --build` with the default override. The web container runs migrations,
+compiles the Russian catalog and collects static files before starting Gunicorn.
 
 Create an administrator once:
 
@@ -39,34 +36,44 @@ Create an administrator once:
 docker compose exec web python manage.py createsuperuser
 ```
 
-For a demo database, use the management command instead:
+Assign Engineer or Administrator to users who need to read the application. Django's
+staff flag also controls entry to the admin site.
+
+To populate an empty demo database, enable `DEMO_MODE` for the one-off management command.
+The imported authors are inactive and have unusable passwords. Create a separate account
+for each operator who needs to sign in.
 
 ```bash
-docker compose exec web python manage.py seed_demo --password 'change-this-demo-password'
+docker compose exec -e DEMO_MODE=True web python manage.py seed_demo
 ```
+
+If an older demo install already has active seeded accounts, review those accounts and
+disable unused accounts or rotate exposed credentials. Keep accounts referenced by log entries
+to preserve authorship.
 
 To add the extended dataset to a demo database, run the command with an existing account that
 can add log entries. The extended dataset uses `DEMO-` factory and serial numbers and can be
 loaded once per database. Repeating the command skips a batch that is already present.
 
 ```bash
-docker compose exec web python manage.py seed_demo --append --author ivanov
+docker compose exec web python manage.py seed_demo --append --author your_username
 ```
 
 ## HTTPS
 
-The included nginx container listens on port 80. Put it behind the company's TLS terminator or
-extend `deploy/nginx.conf` and the Compose service with certificate volumes when certificates are
-managed on this host. When TLS is terminated outside the container, set:
+Set the public hostname and HTTPS origin in `.env` for the host nginx deployment.
 
 ```dotenv
 ALLOWED_HOSTS=example.internal
 CSRF_TRUSTED_ORIGINS=https://example.internal
-SECURE_COOKIES=True
 ```
 
-The proxy must forward `Host`, `X-Forwarded-For` and `X-Forwarded-Proto`; nginx already forwards
-these headers to Django.
+The host Compose override enables secure cookies and HTTPS redirects. Keep Gunicorn bound
+to loopback or on a private network accessible only to the trusted proxy. nginx overwrites
+`X-Forwarded-Proto` with the connection scheme and `X-TrackRecord-Client-IP` with the client
+address. Axes uses the client address and submitted username together for login lockouts.
+If another trusted load balancer sits in front of nginx, configure nginx's real IP handling
+for that balancer's addresses before forwarding the address to Django.
 
 ## Updates and backups
 
@@ -78,12 +85,16 @@ docker compose up -d
 docker compose logs -f web
 ```
 
+After changing Python dependencies or updating for an advisory, refresh the runtime lock
+with `uv pip compile --upgrade --python .venv/bin/python --output-file requirements.lock requirements.txt`
+and run the tests. Docker and the development requirements use this lock. GitHub Actions
+audits the pinned runtime dependencies on pull requests, pushes to main and weekly.
+
 Back up PostgreSQL and the media volume separately:
 
 ```bash
 docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > trackrecord.sql
-docker compose run --rm --no-deps -v "$PWD:/backup" nginx \
-  tar czf /backup/trackrecord-media.tar.gz -C /media .
+tar czf trackrecord-media.tar.gz -C media .
 ```
 
 Restore the database and media volume together so log entries and their attachments remain
@@ -91,30 +102,30 @@ consistent.
 
 ## Host reverse proxy
 
-On a host where nginx is already installed (for example, with a Let's Encrypt
-certificate for `<ip>.sslip.io`), [`compose.override.yaml`](../compose.override.yaml) keeps
-the application in Docker and lets the host nginx terminate TLS:
-
-1. Point `location /` at `http://127.0.0.1:8000`.
-2. Keep `location /static/` and `location /protected-media/` pointing at
-   `staticfiles/` and `media/` in the repository; the override bind-mounts them.
-3. Disable any old gunicorn unit so it does not take port 8000:
-   `sudo systemctl disable --now trackrecord`.
+Use [the host nginx example](../deploy/nginx-https.conf.example) with
+[`nginx-upload-limits.conf`](../deploy/nginx-upload-limits.conf) in nginx's `http` context.
+Set the public hostname, TLS certificate paths and absolute paths to the repository's
+`staticfiles/` and `media/` directories. The example redirects public HTTP to HTTPS and
+forwards application requests to `127.0.0.1:8000`. Check the installed configuration
+with `nginx -t` before reloading. If an old Gunicorn service occupies port 8000, stop it
+before starting the Compose stack.
 
 TCP 80 and 443 must be forwarded by the router to this host. Some routers reserve
 those ports for their own web interface and refuse a UPnP mapping with
 `ConflictInMappingEntry`; add the forwarding rule in the router interface or use
 another external port.
 
-With a non-standard external port, use `proxy_set_header Host $http_host;` and
-`proxy_set_header X-Forwarded-Host $http_host;` in the host nginx. `$host` strips
-the port, so absolute URLs and CSRF origins would point at 443.
+For a non-standard public HTTPS port, set it in the redirect, TLS listener and
+`CSRF_TRUSTED_ORIGINS`. The example forwards `$http_host` to preserve the incoming port.
 
 ## Attachments
 
 Entries accept multiple files in a single submission, up to 24 MiB combined. nginx
-limits the whole request to 25 MiB, including form data. Apply the same
-`client_max_body_size 25m;` setting to any nginx server in front of the application.
+limits the whole request to 25 MiB, including form data. The supplied nginx configurations
+allow two concurrent attachment-capable write requests overall and one per client IP.
+The application caps each account's total stored original attachments at
+`ATTACHMENT_USER_QUOTA_MIB` (1024 MiB by default), including files uploaded before the cap was
+introduced. Set a filesystem or volume budget for total media usage, including thumbnails.
 For the host reverse proxy, declare `/protected-media/` as an `internal` location
 with an `alias` pointing to the media directory and
 `add_header X-Content-Type-Options nosniff always;`. Ensure nginx can read the files.

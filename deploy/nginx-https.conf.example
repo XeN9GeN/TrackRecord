@@ -1,0 +1,37 @@
+# Install alongside nginx-upload-limits.conf in nginx's http context.
+# Replace the hostname, certificate paths and volume paths before enabling.
+server {
+    listen 80;
+    server_name trackrecord.example.internal;
+    return 308 https://trackrecord.example.internal$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name trackrecord.example.internal;
+    ssl_certificate /etc/ssl/trackrecord/fullchain.pem;
+    ssl_certificate_key /etc/ssl/trackrecord/privkey.pem;
+
+    client_max_body_size 25m;
+    limit_conn trackrecord_uploads 2;
+    limit_conn trackrecord_uploads_by_ip 1;
+    limit_conn_status 429;
+
+    location /static/ {
+        alias /srv/trackrecord/staticfiles/;
+    }
+
+    location /protected-media/ {
+        internal;
+        alias /srv/trackrecord/media/;
+        add_header X-Content-Type-Options nosniff always;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-TrackRecord-Client-IP $remote_addr;
+    }
+}

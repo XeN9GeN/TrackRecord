@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.core.files.storage import default_storage
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404
@@ -12,6 +12,7 @@ from ..models import Attachment
 
 
 @login_required
+@permission_required("core.view_logentry", raise_exception=True)
 @require_safe
 @never_cache
 def attachment_download(request, pk, *, preview=False):

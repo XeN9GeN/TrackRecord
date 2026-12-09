@@ -1,17 +1,23 @@
 import hashlib
+from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO, StringIO
+from threading import Barrier
 
 import pytest
+from django.contrib.auth.models import Group
+from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.db import connections
 from django.urls import reverse
 from PIL import Image
 
 from core import attachments
 from core.models import Attachment, EquipmentState, LogKind
+from core.roles import ENGINEER
 from core.services import create_log_entry
 
 
@@ -86,6 +92,10 @@ def test_download_requires_login_and_uses_internal_redirect(client, engineer, ma
     assert response.status_code == 302
     assert "X-Accel-Redirect" not in response
     client.force_login(engineer)
+    assert client.get(url).status_code == 403
+    preview = reverse("core:attachment_preview", args=[document.pk])
+    assert client.get(preview).status_code == 403
+    engineer.groups.add(Group.objects.get(name=ENGINEER))
     response = client.get(url)
     assert response["X-Accel-Redirect"] == f"/protected-media/{document.storage_key}"
     assert response["Content-Disposition"].startswith("attachment; filename*=utf-8''")
@@ -107,6 +117,29 @@ def test_add_attachments_without_creating_text_revision(client_logged_in, engine
     assert entry.edited_at is not None
     assert list(entry.attachments.values_list("original_name", flat=True)) == ["report.pdf", "second.pdf"]
     assert not entry.revisions.exists()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_concurrent_uploads_share_one_quota(engineer, machine, other_machine, settings):
+    settings.ATTACHMENT_USER_QUOTA_MIB = 1
+    start = Barrier(2, timeout=5)
+
+    def submit(target):
+        upload = SimpleUploadedFile("report.pdf", b"%PDF-1.4\n" + b" " * (600 * 1024) + b"%%EOF\n")
+        try:
+            start.wait()
+            return create_log_entry(
+                machine=target, author=engineer, title="Report", kind=LogKind.DOCUMENT, attachments=[upload],
+            )
+        except ValidationError as error:
+            return error
+        finally:
+            connections.close_all()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(submit, [machine, other_machine]))
+    assert sum(isinstance(result, ValidationError) for result in results) == 1
+    assert Attachment.objects.filter(uploaded_by=engineer).count() == 1
 
 
 def test_write_off_accepts_attachments(client_logged_in, equipment):

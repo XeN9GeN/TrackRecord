@@ -2,7 +2,8 @@ import datetime
 import json
 from pathlib import Path
 
-from django.contrib.auth.models import Group, User
+from django.conf import settings
+from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
@@ -26,14 +27,15 @@ class Command(BaseCommand):
     help = "Fill an empty demo database or append the extended demo dataset."
 
     def add_arguments(self, parser):
-        parser.add_argument("--password", default="demo-pass-2026", help="Password for all demo users.")
         parser.add_argument("--append", action="store_true", help="Add the extended dataset to a demo database.")
         parser.add_argument("--author", help="Existing active username to credit for entries added with --append.")
 
     @transaction.atomic
-    def handle(self, *args, password, append, author, **options):
+    def handle(self, *args, append, author, **options):
         if append != bool(author):
             raise CommandError("--append and --author must be used together.")
+        if not append and not settings.DEMO_MODE:
+            raise CommandError("Initial demo seeding requires DEMO_MODE=True.")
         if not append and Machine.objects.exists():
             raise CommandError("The database already has machines; demo data is loaded only into an empty one.")
         data_file = APPEND_DATA_FILE if append else DATA_FILE
@@ -68,7 +70,7 @@ class Command(BaseCommand):
                 self.stdout.write("The extended demo dataset is already present.")
                 return
         else:
-            users = self.create_demo_users(data["users"], password)
+            users = self.create_demo_authors(data["users"])
 
         counterparties, contacts = {}, {}
         for item in data["counterparties"]:
@@ -126,20 +128,17 @@ class Command(BaseCommand):
             f"{len(data['machines'])} machines, {len(equipment)} equipment units and {entries} log entries."
         )
         if not append:
-            summary = f"Created {len(users)} users. {summary} Users: {', '.join(users)}; password: {password}"
+            summary = f"Created {len(users)} inactive demo authors. {summary}"
         self.stdout.write(self.style.SUCCESS(summary))
 
-    def create_demo_users(self, items, password):
+    def create_demo_authors(self, items):
         users = {}
         for item in items:
             user = User.objects.create_user(
-                item["username"],
-                password=password,
+                f"demo-{item['username']}",
                 first_name=item["first_name"],
                 last_name=item["last_name"],
-                is_staff=item.get("superuser", False) or item["group"] == "Administrator",
-                is_superuser=item.get("superuser", False),
+                is_active=False,
             )
-            user.groups.add(Group.objects.get(name=item["group"]))
-            users[user.username] = user
+            users[item["username"]] = user
         return users

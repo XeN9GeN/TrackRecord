@@ -1,4 +1,4 @@
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Count, Exists, Max, OuterRef, Q
 from django.shortcuts import get_object_or_404, render
 
@@ -8,6 +8,7 @@ from .directory import filter_last_contact, list_context
 
 
 @login_required
+@permission_required("core.view_counterparty", raise_exception=True)
 def counterparty_list(request):
     form = CounterpartyFilterForm(request.GET)
     form.is_valid()
@@ -55,6 +56,7 @@ def _counterparty_queryset(filters):
 
 
 @login_required
+@permission_required(("core.view_counterparty", "core.view_contactperson"), raise_exception=True)
 def counterparty_detail(request, pk):
     counterparty = get_object_or_404(Counterparty, pk=pk)
     machines = (

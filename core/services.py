@@ -7,7 +7,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from .attachments import attachment_transaction, save_attachments
+from .attachments import attachment_transaction, check_attachment_quota, prepare_attachments, save_attachments
 from .models import (
     EQUIPMENT_KINDS,
     TEXT_MAX_LENGTH,
@@ -69,8 +69,10 @@ def create_log_entry(
         new_status=new_status,
         resolves=resolves,
     )
+    attachments = prepare_attachments(attachments)
 
     with attachment_transaction() as stored_keys:
+        check_attachment_quota(author, attachments)
         if machine is not None:
             machine = Machine.objects.select_for_update().get(pk=machine.pk)
         elif kind != LogKind.EQUIPMENT_WRITE_OFF:
@@ -197,12 +199,17 @@ def amend_log_entry(entry, *, editor, title, text, attachments=()):
     The author needs change_logentry permission; a superuser may amend any entry.
     Returns True if anything changed.
     """
+    if not can_amend(editor, entry):
+        raise PermissionDenied
+    title = _clean_title(title)
+    text = _clean_text(text)
+    attachments = prepare_attachments(attachments)
+
     with attachment_transaction() as stored_keys:
+        check_attachment_quota(editor, attachments)
         entry = LogEntry.objects.select_for_update().get(pk=entry.pk)
         if not can_amend(editor, entry):
             raise PermissionDenied
-        title = _clean_title(title)
-        text = _clean_text(text)
         text_changed = title != entry.title or text != entry.text
         if not text_changed and not attachments:
             return False

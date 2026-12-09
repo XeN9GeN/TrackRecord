@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 
@@ -10,7 +11,7 @@ from ..services import amend_log_entry, can_amend, create_log_entry
 
 
 @login_required
-@permission_required("core.add_logentry", raise_exception=True)
+@permission_required(("core.view_machine", "core.view_logentry", "core.add_logentry"), raise_exception=True)
 def log_entry_create(request, machine_pk):
     machine = get_object_or_404(Machine.objects.select_related("model", "current_owner"), pk=machine_pk)
     kind = request.GET.get("kind", "")
@@ -32,20 +33,26 @@ def log_entry_create(request, machine_pk):
 
 
 @login_required
+@permission_required("core.view_logentry", raise_exception=True)
 def log_entry_detail(request, pk):
     entry = get_object_or_404(
         LogEntry.objects.select_related("machine__model", "author", "contact", "equipment__type", "new_owner"),
         pk=pk,
     )
+    revisions = None
+    if request.user.has_perm("core.view_logentryrevision"):
+        history = entry.revisions.select_related("edited_by").order_by("-edited_at", "-pk")
+        revisions = Paginator(history, 10).get_page(request.GET.get("page"))
     context = {
         "entry": entry,
-        "revisions": entry.revisions.select_related("edited_by"),
+        "revisions": revisions,
         "can_amend": can_amend(request.user, entry),
     }
     return render(request, "core/log_entry_detail.html", context)
 
 
 @login_required
+@permission_required("core.view_logentry", raise_exception=True)
 def log_entry_amend(request, pk):
     entry = get_object_or_404(LogEntry.objects.select_related("machine__model"), pk=pk)
     if not can_amend(request.user, entry):

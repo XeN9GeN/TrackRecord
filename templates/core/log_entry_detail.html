@@ -18,7 +18,7 @@
 </section>
 
 {% if revisions %}
-  <section class="card">
+  <section class="card" id="previous-versions">
     <h2>{% translate "Previous versions" %}</h2>
     <ul class="feed">
       {% for revision in revisions %}
@@ -32,6 +32,7 @@
         </li>
       {% endfor %}
     </ul>
+    {% include "core/_list_pagination.html" with page=revisions %}
   </section>
 {% endif %}
 {% endblock %}

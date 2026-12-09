@@ -4,8 +4,7 @@
 # certificate for <ip>.sslip.io). That nginx listens on 80/443, serves
 # /static/ and /protected-media/ from the repository directories and proxies
 # application requests to 127.0.0.1:8000. The Compose nginx service is
-# therefore not used here; it stays available under the "container-edge"
-# profile for hosts that do not have a reverse proxy of their own.
+# therefore not used here. Use only compose.yaml for the local HTTP stack.
 #
 # Static files and media are bind-mounted from the repository so the host
 # nginx and the web container see the same files. The web container runs as
@@ -13,6 +12,9 @@
 # matches the owner of this repository on the host.
 services:
   web:
+    environment:
+      SECURE_COOKIES: "True"
+      SECURE_SSL_REDIRECT: "True"
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
@@ -20,4 +22,4 @@ services:
       - ./staticfiles:/app/staticfiles
 
   nginx:
-    profiles: ["container-edge"]
+    profiles: ["local-http"]
