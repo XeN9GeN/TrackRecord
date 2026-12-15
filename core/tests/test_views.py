@@ -251,7 +251,7 @@ def test_maintenance_form_resolves_issue(client_logged_in, engineer, machine):
     issue = create_log_entry(author=engineer, machine=machine, kind=LogKind.ISSUE, title="Stalls")
     url = reverse("core:log_entry_create", args=[machine.pk]) + "?kind=maintenance"
     response = client_logged_in.post(
-        url, {"event_date": "2026-10-02", "source": "remote", "resolves": [issue.pk], "title": "Fixed"}
+        url, {"event_date": issue.event_date.isoformat(), "source": "remote", "resolves": [issue.pk], "title": "Fixed"}
     )
     assert response.status_code == 302
     issue.refresh_from_db()

@@ -22,14 +22,14 @@ Columns, keys and constraints are in the [ER model](ER_MODEL.md).
 
 ```
 Counterparty   1 ── * ContactPerson
-Counterparty   1 ── * Machine         (current owner; a machine has exactly one owner at a time)
+Counterparty   1 ── * Machine         (current owner; a machine has at most one recorded owner at a time)
 MachineModel   1 ── * Machine
 Machine        1 ── * LogEntry ── * Attachment
 Machine        1 ── * Equipment       (currently installed)
 EquipmentType  1 ── * Equipment
 ```
 
-- A machine's owner can change, but at any moment there is only one. Previous owners are visible through "Ownership change" log entries.
+- A machine's owner can change, but the owner may be unknown until the first ownership entry. Previous owners are visible through "Ownership change" log entries.
 - Equipment can be removed and reinstalled many times, by different people and on different machines. All of it is recorded in the log.
 - Equipment states: *in stock → installed → removed → … → written off* (no longer on the books).
 
@@ -69,3 +69,20 @@ Files are stored outside the database; the entry keeps their metadata (ADR-0007)
 - The machine was sold and our equipment was removed from it (ownership change + equipment removal).
 - An engineer installed new equipment and brought back the signed acceptance certificate (installation + attachment).
 - A periodic call to a customer to check the machine's current condition (request).
+
+
+## Event order and integrity
+
+Owner changes and status changes each have their own timeline per machine.
+Installation, removal, write-off and software changes share one timeline per unit,
+even across machines. The service rejects an event earlier than an existing change
+on that timeline under the same row lock. Same-day changes follow insertion order.
+The owner snapshot describes the owner at recording time. Requests may arrive late,
+and the latest event date determines last contact. Maintenance may only resolve open
+issues on its machine dated on or before the work. Corrections use new entries.
+
+Run `python manage.py check_log_state` to compare current state with the log, including
+equipment transitions, resolution links and contact dates. It reports record IDs and
+exits nonzero on inconsistencies. Review legacy conflicts before correcting them.
+The command never modifies data. Factory software before first installation is not
+recoverable from the log.

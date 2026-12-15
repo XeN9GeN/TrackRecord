@@ -850,6 +850,22 @@ msgstr "Укажите новый статус."
 msgid "The machine already has this status."
 msgstr "У машины уже этот статус."
 
+#: core/services.py:154
+msgid ""
+"A later change already exists. Check the event date and record corrections "
+"as new changes."
+msgstr ""
+"Уже есть более позднее изменение. Проверьте дату события. Для исправления "
+"внесите новую запись текущей датой."
+
+#: core/services.py:161
+msgid "One of the selected issues does not exist."
+msgstr "Одно из выбранных замечаний не существует."
+
+#: core/services.py:164
+msgid "Maintenance cannot precede the issue it resolves."
+msgstr "Дата работ не может быть раньше даты устраняемого замечания."
+
 #: core/services.py:151
 #, python-format
 msgid "“%(title)s” is not an open issue of this machine."

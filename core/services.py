@@ -82,6 +82,12 @@ def create_log_entry(
         elif kind in EQUIPMENT_KINDS:
             raise ValidationError(_("Equipment is required."))
 
+        # Check after locking the affected rows, including moves between machines.
+        if equipment is not None:
+            _check_date(LogEntry.objects.filter(equipment=equipment), event_date)
+        elif kind in (LogKind.STATUS_CHANGE, LogKind.OWNERSHIP_CHANGE):
+            _check_date(machine.log_entries.filter(kind=kind), event_date)
+
         entry = LogEntry(
             machine=machine,
             author=author,
@@ -108,7 +114,7 @@ def create_log_entry(
                 entry.is_issue = True
                 entry.issue_status = IssueStatus.OPEN
             case LogKind.MAINTENANCE:
-                issues = _lock_open_issues(machine, resolves)
+                issues = _lock_open_issues(machine, resolves, event_date)
             case _ if kind in EQUIPMENT_KINDS:
                 _apply_equipment_transition(entry, equipment, machine, software_version)
             case LogKind.OWNERSHIP_CHANGE:
@@ -143,10 +149,19 @@ def create_log_entry(
         return entry
 
 
-def _lock_open_issues(machine, resolves):
+def _check_date(history, event_date):
+    if history.filter(event_date__gt=event_date).exists():
+        raise ValidationError(_("A later change already exists. Check the event date and record corrections as new changes."))
+
+
+def _lock_open_issues(machine, resolves, event_date):
     issue_ids = [issue.pk for issue in resolves]
     issues = list(LogEntry.objects.select_for_update().filter(pk__in=issue_ids).order_by("pk"))
+    if None in issue_ids or len(issues) != len(issue_ids):
+        raise ValidationError(_("One of the selected issues does not exist."))
     for issue in issues:
+        if issue.event_date > event_date:
+            raise ValidationError(_("Maintenance cannot precede the issue it resolves."))
         if issue.machine_id != machine.pk or not issue.is_open_issue:
             raise ValidationError(_("“%(title)s” is not an open issue of this machine.") % {"title": issue.title})
     return issues
