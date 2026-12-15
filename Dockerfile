@@ -1,4 +1,5 @@
-FROM python:3.12-slim
+FROM postgres:16 AS pgtools
+FROM python:3.12-slim-trixie
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -8,8 +9,12 @@ WORKDIR /app
 
 # gettext compiles the Russian catalog; libmagic is required by python-magic.
 RUN apt-get update \
-    && apt-get install --no-install-recommends --yes gettext libmagic1 \
+    && apt-get install --no-install-recommends --yes gettext libmagic1 libpq5 liblz4-1 libzstd1 zlib1g \
     && rm -rf /var/lib/apt/lists/*
+
+# Keep dump format and SQL compatible with the PostgreSQL 16 restore container.
+COPY --from=pgtools /usr/lib/postgresql/16/bin/pg_dump /usr/local/bin/pg_dump
+RUN pg_dump --version
 
 COPY requirements.txt requirements.lock ./
 RUN pip install --no-cache-dir -r requirements.txt -c requirements.lock

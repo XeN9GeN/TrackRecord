@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up TrackRecord database and attachments
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/TrackRecord
+EnvironmentFile=%h/TrackRecord/.env
+UMask=0077
+ExecStartPre=/usr/bin/test -d ${BACKUP_DIR}
+ExecStart=/usr/bin/docker compose run --rm --no-deps -T --entrypoint python -v ${BACKUP_DIR}:/backup web manage.py backup /backup

@@ -90,15 +90,62 @@ with `uv pip compile --upgrade --python .venv/bin/python --output-file requireme
 and run the tests. Docker and the development requirements use this lock. GitHub Actions
 audits the pinned runtime dependencies on pull requests, pushes to main and weekly.
 
-Back up PostgreSQL and the media volume separately:
+### Nightly backups
+
+The `backup` command exports a repeatable-read PostgreSQL snapshot to `database.dump`
+and copies its referenced originals and previews to `media/`. Concurrent uploads after
+the snapshot belong to the next backup. Unreferenced files are excluded. Originals
+are checked against SHA-256. Immutable files from the last successful copy are hard
+linked, so each timestamped directory can be restored independently. Keep the backup
+tree private and immutable, including when restoring. Copy files out before editing.
+A failed run exits nonzero and leaves earlier snapshots in place.
+
+Use a separate, monitored filesystem with hard-link support. Provision a private
+directory (mode 0700, owned by the web container UID, normally 1000) and set its
+absolute path in `BACKUP_DIR` in `.env`. Keep it outside the checkout and all served
+directories. Arrange off-host replication and retention according to site policy.
+The command never prunes old copies. Monitor disk space and timer failures.
+
+The supplied user timer runs at 02:00 host time and catches missed runs. It assumes
+a checkout at `~/TrackRecord`, a running Compose database, a rebuilt web image and
+a user with Docker access. Adjust the two paths in the service for other checkouts.
+For the local HTTP stack set `COMPOSE_FILE=compose.yaml` in the service environment
+so the job reads the named media volume. Enable lingering for unattended execution
+if the user manager stops on logout.
 
 ```bash
-docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > trackrecord.sql
-tar czf trackrecord-media.tar.gz -C media .
+mkdir -p ~/.config/systemd/user
+cp deploy/trackrecord-backup.{service,timer} ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user start trackrecord-backup.service
+journalctl --user -u trackrecord-backup.service -n 20
+systemctl --user enable --now trackrecord-backup.timer
+systemctl --user list-timers trackrecord-backup.timer
 ```
 
-Restore the database and media volume together so log entries and their attachments remain
-consistent.
+Outside Compose, use PostgreSQL 16 client tools on PATH and run
+`.venv/bin/python manage.py backup /absolute/private/directory` with the application's
+database and storage settings.
+
+### Restore drill
+
+Use a separate Compose project with a clean checkout, empty database and empty media
+volume, matching credentials and the same code revision. Keep web traffic disabled.
+Set `COPY` to one completed snapshot directory. Set `TIME_ZONE` in the restore
+environment to the value in `$COPY/timezone.txt` before checking last contact dates.
+Changing zones can shift midnight timestamps into the previous day.
+With the default host override, run:
+
+```bash
+docker compose up -d --wait db
+docker compose exec -T db sh -c 'pg_restore --exit-on-error --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < "$COPY/database.dump"
+docker compose run --rm --no-deps -T --entrypoint cp -v "$COPY/media:/restore:ro" web -R /restore/. /app/media/
+docker compose run --rm --no-deps -T --entrypoint python web manage.py check_log_state
+docker compose run --rm --no-deps -T --entrypoint python web manage.py check_attachments
+```
+
+Use the same Compose files throughout the drill. Verify a sample entry and download
+before serving traffic. Repeat regularly and after changing backup tooling.
 
 ## Host reverse proxy
 
