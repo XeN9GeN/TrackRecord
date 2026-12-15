@@ -1,0 +1,44 @@
+name: Application tests
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: trackrecord
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      SECRET_KEY: ci-only-test-key
+      DATABASE_URL: postgres://postgres:test@localhost:5432/trackrecord
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: sudo apt-get update && sudo apt-get install -y gettext libmagic1 postgresql-client-16
+      - run: pip install -r requirements-dev.txt
+      - name: Check Russian catalog
+        run: |
+          python manage.py makemessages -l ru --ignore=.venv
+          msgfmt --check -o /dev/null locale/ru/LC_MESSAGES/django.po
+          test -z "$(msgattrib --untranslated --no-obsolete locale/ru/LC_MESSAGES/django.po)"
+          test -z "$(msgattrib --only-fuzzy --no-obsolete locale/ru/LC_MESSAGES/django.po)"
+          python manage.py compilemessages -l ru
+      - run: python manage.py check
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py migrate --noinput
+      - run: PATH=/usr/lib/postgresql/16/bin:$PATH pytest
+      - run: node --test core/tests/js/*.cjs
