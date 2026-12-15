@@ -85,7 +85,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "core:home"
+LOGIN_REDIRECT_URL = "core:overview"
 LOGOUT_REDIRECT_URL = "login"
 
 # Brute-force protection for local accounts (ADR-0004).

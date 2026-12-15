@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "New entry" %}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>{% translate "New entry" %}</h1>
+  <form method="get" class="form">
+    {% include "core/_filter_field.html" with field=form.machine %}
+    <button class="button primary">{% translate "Choose event type" %}</button>
+  </form>
+  {{ form.media }}
+</section>
+{% endblock %}

@@ -21,6 +21,8 @@ def log_entry_create(request, machine_pk):
     form = LogEntryForm(
         request.POST if request.method == "POST" else None, request.FILES or None, machine=machine, kind=kind,
     )
+    if not form.is_bound and kind == LogKind.MAINTENANCE and request.GET.get("issue"):
+        form.initial["resolves"] = [request.GET["issue"]]
     if request.method == "POST" and form.is_valid():
         try:
             create_log_entry(author=request.user, machine=machine, kind=kind, **form.cleaned_data)

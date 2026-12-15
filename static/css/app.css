@@ -224,3 +224,20 @@ textarea { min-height: 12rem; font-family: ui-monospace, "SFMono-Regular", Menlo
 .entry-attachments :is(img, audio, video) { display: block; max-width: 100%; margin-bottom: .2rem; }
 .entry-attachments img { max-height: 12rem; border-radius: 6px; }
 .entry-attachments video { width: 20rem; }
+
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.metrics strong { display: block; font-size: 1.8rem; color: var(--text); }
+.metrics a:hover { border-color: var(--accent); }
+.shortcuts a { display: flex; padding: .35rem 0; overflow-wrap: anywhere; }
+.activity li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: .75rem; padding: .8rem 0; overflow-wrap: anywhere; }
+.activity li + li { border-top: 1px solid var(--border); }
+.activity li:first-child { padding-top: 0; }
+.activity li:last-child { padding-bottom: 0; }
+@media (max-width: 760px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-bottom: 1rem; }
+  .metrics .card { padding: .75rem; margin: 0; }
+  .activity li { grid-template-columns: minmax(0, 1fr); gap: .15rem; }
+  .topnav { gap: .5rem .85rem; }
+}
+.metrics .card { display: flex; flex-direction: column; justify-content: space-between; }
+.activity-filters > summary { cursor: pointer; color: var(--accent); margin-bottom: .8rem; }

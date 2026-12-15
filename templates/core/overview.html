@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Overview" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Overview" %}</h1>
+<div class="metrics">
+  <a class="card" href="{% url 'core:home' %}">{% translate "Machines" %}<strong>{{ totals.machines }}</strong></a>
+  <a class="card" href="{% url 'core:issues' %}">{% translate "Open issues" %}<strong>{{ issue_count }}</strong></a>
+  <a class="card" href="{% url 'core:home' %}?status=under_repair">{% translate "Under repair" %}<strong>{{ totals.repairs }}</strong></a>
+  <a class="card" href="{% url 'core:home' %}?contact=overdue">{% translate "No contact in 90 days" %}<strong>{{ overdue }}</strong></a>
+</div>
+<div class="grid">
+  <section class="card">
+    <div class="row"><h2>{% translate "Recent entries" %}</h2><a href="{% url 'core:feed' %}">{% translate "Event feed" %} →</a></div>
+    {% include "core/_activity.html" %}
+  </section>
+  <aside>
+    <section class="card shortcuts">
+      <h2>{% translate "Needs attention" %}</h2>
+      <a class="row" href="{% url 'core:issues' %}?age=30">{% translate "Issues open over 30 days" %}<strong>{{ old_count }}</strong></a>
+      <a class="row" href="{% url 'core:home' %}?owner=unassigned">{% translate "Owner not recorded" %}<strong>{{ totals.unassigned }}</strong></a>
+      <a class="row" href="{% url 'core:home' %}?contact=overdue">{% translate "No contact in 90 days" %}<strong>{{ overdue }}</strong></a>
+    </section>
+    <section class="card shortcuts">
+      <h2>{% translate "Favorite machines" %}</h2>
+      {% for machine in favorites %}<a href="{% url 'core:machine_detail' machine.pk %}">{{ machine }}</a>
+      {% empty %}<span class="muted">{% translate "Add favorites from a machine page." %}</span>{% endfor %}
+    </section>
+    {% if recent %}
+      <section class="card shortcuts">
+        <h2>{% translate "Recently viewed" %}</h2>
+        {% for machine in recent %}<a href="{% url 'core:machine_detail' machine.pk %}">{{ machine }}</a>{% endfor %}
+      </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

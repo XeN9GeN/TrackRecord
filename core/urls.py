@@ -1,10 +1,15 @@
 from django.urls import path
 
-from .views import attachments, counterparties, equipment, log_entries, machines
+from .views import activity, attachments, counterparties, equipment, log_entries, machines
 
 app_name = "core"
 
 urlpatterns = [
+    path("overview/", activity.overview, name="overview"),
+    path("feed/", activity.activity, name="feed"),
+    path("issues/", activity.activity, {"issues": True}, name="issues"),
+    path("machines/<int:pk>/favorite/", activity.favorite, name="favorite"),
+    path("entries/new/", activity.choose_machine, name="choose_machine"),
     path("", machines.machine_list, name="home"),
     path("equipment/", equipment.equipment_list, name="equipment_list"),
     path("equipment/<int:pk>/", equipment.equipment_detail, name="equipment_detail"),

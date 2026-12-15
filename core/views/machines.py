@@ -69,6 +69,8 @@ def _machine_queryset(filters):
 @permission_required(("core.view_machine", "core.view_logentry", "core.view_contactperson"), raise_exception=True)
 def machine_detail(request, pk):
     machine = get_object_or_404(Machine.objects.select_related("model", "current_owner"), pk=pk)
+    recent = request.session.get("recent_machines", [])
+    request.session["recent_machines"] = [pk] + [item for item in recent if item != pk][:4]
     kind = request.GET.get("kind", "")
     entries = machine.log_entries.select_related(
         "author", "contact", "equipment__type", "new_owner", "resolved_by"
@@ -89,6 +91,7 @@ def machine_detail(request, pk):
     present_kinds = set(machine.log_entries.values_list("kind", flat=True).distinct())
     context = {
         "machine": machine,
+        "favorite": request.user.favorite_machines.filter(pk=pk).exists(),
         "contacts": machine.current_owner.contacts.filter(is_active=True) if machine.current_owner else [],
         "installed": installed,
         "open_issues": machine.log_entries.filter(issue_status=IssueStatus.OPEN).defer("text"),

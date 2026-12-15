@@ -143,6 +143,9 @@ class Machine(models.Model):
     Status = MachineStatus
 
     model = models.ForeignKey(MachineModel, on_delete=models.PROTECT, related_name="machines", verbose_name=_("model"))
+    bookmarked_by = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, related_name="favorite_machines", blank=True, editable=False,
+    )
     factory_number = models.CharField(_("factory number"), max_length=64)
     current_owner = models.ForeignKey(
         Counterparty,
@@ -366,6 +369,8 @@ class LogEntry(models.Model):
             ),
         ]
         indexes = [
+            models.Index(fields=["-created_at", "-id"], name="log_global_feed_idx"),
+            models.Index(fields=["event_date", "id"], condition=Q(issue_status="open"), name="log_issue_age_idx"),
             models.Index(F("machine"), F("event_date").desc(), name="log_entry_machine_feed_idx"),
             models.Index(fields=["machine"], condition=Q(issue_status="open"), name="log_entry_open_issues_idx"),
             models.Index(F("equipment"), F("event_date").desc(), name="log_entry_equipment_idx"),

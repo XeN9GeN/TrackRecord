@@ -261,6 +261,8 @@ Constraints (kind-specific fields):
 - `resolved_by_id <> id`.
 
 Indexes:
+- `(created_at DESC, id DESC)` for the global feed.
+- `(event_date, id) WHERE issue_status = 'open'` for the issue register.
 - `(machine_id, event_date DESC)`: machine feed.
 - `(machine_id) WHERE issue_status = 'open'`: open issues on the machine page.
 - `(equipment_id, event_date DESC)`: equipment history.
@@ -310,3 +312,10 @@ Metadata of a file attached to a log entry. The file itself lives in storage, no
 | `ownership_change` | `machine.current_owner_id` |
 | `status_change` | `machine.status` |
 | `document`, `initial_import` | none (import entries may set initial state) |
+
+
+## Personal favorites
+
+Django manages the `core_machine_bookmarked_by` join table. Each machine and user
+pair is unique. Adding or removing a favorite leaves the machine's service history
+unchanged.

@@ -1,0 +1,31 @@
+{% load i18n %}
+<ol class="feed activity">
+  {% for entry in entries %}
+    <li>
+      <div>
+        {% if issues %}
+          <span class="badge {% if entry.days_open > 30 %}open{% endif %}">{% blocktranslate with days=entry.days_open %}Days open: {{ days }}{% endblocktranslate %}</span>
+        {% else %}
+          <span class="muted">{{ entry.created_at|date:"d.m.Y H:i" }}</span>
+        {% endif %}
+      </div>
+      <div>
+        {% if entry.machine_id %}
+          <a href="{% url 'core:machine_detail' entry.machine_id %}">{{ entry.machine }}</a>
+          {% if entry.machine.current_owner %} · {{ entry.machine.current_owner }}{% endif %}
+        {% endif %}
+        {% if entry.equipment_id %}{% if entry.machine_id %} · {% endif %}<a href="{% url 'core:equipment_detail' entry.equipment_id %}">{{ entry.equipment }}</a>{% endif %}
+        <div><a class="entry-title" href="{% url 'core:log_entry_detail' entry.pk %}">{{ entry.title }}</a></div>
+        <div class="entry-meta">
+          {% if not issues %}{{ entry.get_kind_display }}{% if entry.issue_status %} · {{ entry.get_issue_status_display }}{% endif %} · {% endif %}
+          {% translate "Event date" %} {{ entry.event_date|date:"d.m.Y" }} · {{ entry.author.get_full_name|default:entry.author.username }}
+        </div>
+        {% if issues and perms.core.add_logentry %}
+          <a href="{% url 'core:log_entry_create' entry.machine_id %}?kind=maintenance&amp;issue={{ entry.pk }}">{% translate "Record maintenance" %} →</a>
+        {% endif %}
+      </div>
+    </li>
+  {% empty %}
+    <li class="muted">{% if issues %}{% translate "No open issues found." %}{% else %}{% translate "No events found." %}{% endif %}</li>
+  {% endfor %}
+</ol>

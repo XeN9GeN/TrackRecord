@@ -25,6 +25,21 @@ in Markdown, plus attachments. Entries of certain kinds (installation, removal, 
 update the machine's current state, so the machine page always shows the up-to-date
 configuration and open issues, backed by the full history.
 
+## Engineer workspace
+
+After sign-in, `/overview/` shows fleet totals, machines needing attention, recent
+entries, personal favorites and recently viewed machines. The machine directory stays
+at `/`. Use **New entry** to choose a machine from any page.
+
+- `/feed/` lists events by recording time, including write-offs without a machine.
+  Filter by event date, kind or author. Search titles, machines, owners and serials.
+- `/issues/` lists open issues oldest first. Filter by age or author and open the
+  maintenance form with the issue already selected. Saving the work resolves it.
+
+See [event order](docs/DOMAIN.md#event-order-and-integrity) for backdated entries
+and [deployment](docs/DEPLOY.md#nightly-backups) for scheduled backups and restore drills.
+Tests require the PostgreSQL 16 client utilities on PATH and a role with CREATEDB.
+
 ## Stack
 
 | Layer | Choice |

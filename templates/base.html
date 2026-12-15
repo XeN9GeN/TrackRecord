@@ -5,13 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} · TrackRecord</title>
   {# Bump this revision when app.css changes so cached styles match the templates. #}
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261111-2">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261216-1">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="{% url 'core:home' %}">TrackRecord</a>
     {% if user.is_authenticated %}
       <nav class="topnav">
+        {% if perms.core.view_machine and perms.core.view_logentry and perms.core.view_equipment and perms.core.view_contactperson %}
+          <a href="{% url 'core:overview' %}">{% translate "Overview" %}</a>
+          <a href="{% url 'core:feed' %}">{% translate "Event feed" %}</a>
+          <a href="{% url 'core:issues' %}">{% translate "Open issues" %}</a>
+        {% endif %}
+        {% if perms.core.add_logentry and perms.core.view_machine and perms.core.view_logentry %}
+          <a href="{% url 'core:choose_machine' %}">+ {% translate "New entry" %}</a>
+        {% endif %}
         <a href="{% url 'core:home' %}">{% translate "Machines" %}</a>
         <a href="{% url 'core:counterparty_list' %}">{% translate "Counterparties" %}</a>
         <a href="{% url 'core:equipment_list' %}">{% translate "Equipment" %}</a>

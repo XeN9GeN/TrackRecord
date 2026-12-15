@@ -86,3 +86,6 @@ equipment transitions, resolution links and contact dates. It reports record IDs
 exits nonzero on inconsistencies. Review legacy conflicts before correcting them.
 The command never modifies data. Factory software before first installation is not
 recoverable from the log.
+
+Machine favorites are a private many-to-many relation between accounts and machines.
+The five most recently viewed machine IDs are kept in the user's session.

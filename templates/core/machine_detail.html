@@ -6,6 +6,14 @@
 {% block content %}
 <div class="row">
   <h1>{{ machine }}</h1>
+  {% if perms.core.view_equipment %}
+    <form method="post" action="{% url 'core:favorite' machine.pk %}">
+      {% csrf_token %}
+      <button class="link" name="save" value="{% if favorite %}0{% else %}1{% endif %}">
+        {% if favorite %}★ {% translate "Remove from favorites" %}{% else %}☆ {% translate "Add to favorites" %}{% endif %}
+      </button>
+    </form>
+  {% endif %}
   <span class="badge {{ machine.status }}">{{ machine.get_status_display }}</span>
 </div>
 

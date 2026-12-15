@@ -18,12 +18,14 @@ def filter_last_contact(objects, filters):
     return objects
 
 
-def list_context(request, objects, form, name, sort_fields, default_sort):
+def list_context(request, objects, form, name, sort_fields, default_sort, default_direction="asc"):
     filters = form.cleaned_data
     fields = sort_fields[filters.get("sort") or default_sort]
-    descending = filters.get("direction") == "desc"
+    descending = (filters.get("direction") or default_direction) == "desc"
     ordering = [F(field).desc(nulls_last=True) if descending else F(field).asc(nulls_last=True) for field in fields]
-    page = Paginator(objects.order_by(*ordering, "pk"), filters.get("per_page") or 25).get_page(request.GET.get("page"))
+    if "pk" not in fields:
+        ordering.append("pk")
+    page = Paginator(objects.order_by(*ordering), filters.get("per_page") or 25).get_page(request.GET.get("page"))
     active_filters = _build_active_filters(form, request.GET)
     additional_names = {field for _, names in form.additional_filter_groups for field in names}
     return {
