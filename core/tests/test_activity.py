@@ -65,6 +65,7 @@ def test_feed_filtering_and_standalone_writeoff(client_logged_in, engineer, equi
         assert list(client_logged_in.get(url, params).context["entries"]) == [entry]
     bad = client_logged_in.get(url, {"start": today, "end": yesterday})
     assert bad.context["filter_form"].errors
+    assert b'<details class="filter-settings" open>' in bad.content
     assert not bad.context["entries"]
 
 
@@ -100,3 +101,46 @@ def test_personal_shortcuts(client_logged_in, engineer, machine, other_machine):
     client.force_login(engineer)
     client.post(save, {"save": 0})
     assert not engineer.favorite_machines.exists()
+
+
+def test_quick_entry_uses_current_machine(client_logged_in, machine):
+    detail = client_logged_in.get(reverse("core:machine_detail", args=[machine.pk]))
+    create = reverse("core:log_entry_create", args=[machine.pk])
+    assert f'class="quick-entry" href="{create}"' in detail.content.decode()
+    directory = client_logged_in.get(reverse("core:home"))
+    choice = reverse("core:choose_machine")
+    assert f'class="quick-entry" href="{choice}"' in directory.content.decode()
+
+
+def test_entry_editor_and_history_links(client_logged_in, engineer, machine):
+    client = client_logged_in
+    create = reverse("core:log_entry_create", args=[machine.pk]) + "?kind=maintenance"
+    issue = create_log_entry(author=engineer, machine=machine, kind=LogKind.ISSUE, title="Stalls")
+    invalid = client.post(create, {"resolves": [issue.pk], "text": "Inspected"})
+    assert b'href="#id_title"' in invalid.content
+    assert b'id="id_text_helptext"' in invalid.content
+    assert b'checked' in invalid.content
+    assert b'Inspected' in invalid.content
+
+    saved = client.post(create, {
+        "event_date": issue.event_date.isoformat(), "source": "remote", "resolves": [issue.pk],
+        "title": "Original repair", "text": "Inspected",
+    })
+    assert saved.url == reverse("core:machine_detail", args=[machine.pk])
+    issue.refresh_from_db()
+    work = issue.resolved_by
+    assert work.title == "Original repair"
+    issue_url = reverse("core:log_entry_detail", args=[issue.pk])
+    work_url = reverse("core:log_entry_detail", args=[work.pk])
+    assert work_url in client.get(issue_url).content.decode()
+    amended = client.post(reverse("core:log_entry_amend", args=[work.pk]),
+                          {"title": "Fixed", "text": "Details " * 60})
+    assert amended.url == work_url
+    detail = client.get(work_url).content.decode()
+    assert issue_url in detail
+    assert "<h1>Fixed</h1>" in detail
+    assert "Original repair" in detail
+    assert 'class="entry-description"' not in detail
+    history = client.get(reverse("core:machine_detail", args=[machine.pk])).content.decode()
+    assert 'class="entry-description"' in history
+    assert '?kind=maintenance#history' in history

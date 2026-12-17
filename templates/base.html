@@ -5,32 +5,47 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} · TrackRecord</title>
   {# Bump this revision when app.css changes so cached styles match the templates. #}
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261216-1">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261216-3">
 </head>
-<body>
+<body{% if user.is_authenticated %} class="workspace"{% endif %}>
   <header class="topbar">
-    <a class="brand" href="{% url 'core:home' %}">TrackRecord</a>
     {% if user.is_authenticated %}
-      <nav class="topnav">
+      <button class="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false" aria-label="{% translate 'Menu' %}" hidden>
+        {% include "core/_icon.html" with icon="menu" %}
+      </button>
+    {% endif %}
+    <a class="brand" href="{% url 'core:home' %}">{% include "core/_icon.html" with icon="machines" %}TrackRecord</a>
+    {% if user.is_authenticated %}
+      {% if perms.core.add_logentry and perms.core.view_machine and perms.core.view_logentry %}
+        {% if request.resolver_match.url_name == "machine_detail" %}
+          {% url 'core:log_entry_create' machine.pk as entry_url %}
+        {% else %}
+          {% url 'core:choose_machine' as entry_url %}
+        {% endif %}
+        <a class="quick-entry" href="{{ entry_url }}">+ {% translate "New entry" %}</a>
+      {% endif %}
+      {% with route=request.resolver_match.url_name %}
+      <nav class="topnav" id="navigation">
         {% if perms.core.view_machine and perms.core.view_logentry and perms.core.view_equipment and perms.core.view_contactperson %}
-          <a href="{% url 'core:overview' %}">{% translate "Overview" %}</a>
-          <a href="{% url 'core:feed' %}">{% translate "Event feed" %}</a>
-          <a href="{% url 'core:issues' %}">{% translate "Open issues" %}</a>
+          <a href="{% url 'core:overview' %}"{% if route == "overview" %} aria-current="page"{% endif %}>{% include "core/_icon.html" with icon="overview" %}{% translate "Overview" %}</a>
+          <a href="{% url 'core:feed' %}"{% if route == "feed" %} aria-current="page"{% endif %}>{% include "core/_icon.html" with icon="feed" %}{% translate "Event feed" %}</a>
+          <a href="{% url 'core:issues' %}"{% if route == "issues" %} aria-current="page"{% endif %}>{% include "core/_icon.html" with icon="issues" %}{% translate "Open issues" %}</a>
         {% endif %}
-        {% if perms.core.add_logentry and perms.core.view_machine and perms.core.view_logentry %}
-          <a href="{% url 'core:choose_machine' %}">+ {% translate "New entry" %}</a>
-        {% endif %}
-        <a href="{% url 'core:home' %}">{% translate "Machines" %}</a>
-        <a href="{% url 'core:counterparty_list' %}">{% translate "Counterparties" %}</a>
-        <a href="{% url 'core:equipment_list' %}">{% translate "Equipment" %}</a>
+        <a class="directory" href="{% url 'core:home' %}"{% if route == "home" or route == "machine_detail" %} aria-current="location"{% endif %}>{% include "core/_icon.html" with icon="machines" %}{% translate "Machines" %}</a>
+        <a href="{% url 'core:counterparty_list' %}"{% if route == "counterparty_list" or route == "counterparty_detail" %} aria-current="location"{% endif %}>{% include "core/_icon.html" with icon="partners" %}{% translate "Counterparties" %}</a>
+        <a href="{% url 'core:equipment_list' %}"{% if route == "equipment_list" or route == "equipment_detail" %} aria-current="location"{% endif %}>{% include "core/_icon.html" with icon="equipment" %}{% translate "Equipment" %}</a>
         {% block nav %}{% endblock %}
-        {% if user.is_staff %}<a href="{% url 'admin:index' %}">{% translate "Administration" %}</a>{% endif %}
-        <span class="muted">{{ user.get_full_name|default:user.username }}</span>
-        <form method="post" action="{% url 'logout' %}" class="inline">
-          {% csrf_token %}
-          <button type="submit" class="link">{% translate "Log out" %}</button>
-        </form>
+        <div class="account">
+          {% if user.is_staff %}<a href="{% url 'admin:index' %}">{% include "core/_icon.html" with icon="admin" %}{% translate "Administration" %}</a>{% endif %}
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <span>{{ user.get_full_name|default:user.username }}</span>
+            <button type="submit" class="link">{% translate "Log out" %}</button>
+          </form>
+        </div>
       </nav>
+      {% endwith %}
+      <script src="{% static 'js/navigation.js' %}?v=2" defer></script>
     {% endif %}
   </header>
   <main class="container">
@@ -41,5 +56,15 @@
     {% endif %}
     {% block content %}{% endblock %}
   </main>
+  {% if perms.core.view_machine and perms.core.view_logentry and perms.core.view_equipment and perms.core.view_contactperson %}
+    {% with route=request.resolver_match.url_name %}
+      <nav class="mobile-tabs" aria-label="{% translate 'Quick navigation' %}">
+        <a href="{% url 'core:overview' %}"{% if route == "overview" %} aria-current="page"{% endif %}>{% include "core/_icon.html" with icon="overview" %}{% translate "Overview" %}</a>
+        <a href="{% url 'core:home' %}"{% if route == "home" or route == "machine_detail" %} aria-current="location"{% endif %}>{% include "core/_icon.html" with icon="machines" %}{% translate "Machines" %}</a>
+        <a href="{% url 'core:feed' %}"{% if route == "feed" or route == "log_entry_detail" %} aria-current="location"{% endif %}>{% include "core/_icon.html" with icon="feed" %}{% translate "Feed" %}</a>
+        <a href="{% url 'core:issues' %}"{% if route == "issues" %} aria-current="page"{% endif %}>{% include "core/_icon.html" with icon="issues" %}{% translate "Issues" %}</a>
+      </nav>
+    {% endwith %}
+  {% endif %}
 </body>
 </html>

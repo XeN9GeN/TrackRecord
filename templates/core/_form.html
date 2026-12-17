@@ -1,12 +1,34 @@
 {% load i18n %}
-<form method="post"{% if form.is_multipart %} enctype="multipart/form-data"{% endif %} class="form">
+<form method="post"{% if form.is_multipart %} enctype="multipart/form-data"{% endif %} class="form entry-form">
   {% csrf_token %}
-  {% if form.non_field_errors %}<div class="errors">{{ form.non_field_errors }}</div>{% endif %}
+  {% if form.errors %}
+    <div class="errors" role="alert" tabindex="-1" autofocus>
+      <strong>{% translate "Check the highlighted fields before saving." %}</strong>
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        {% if field.errors %}<a href="#{{ field.auto_id }}{% if field.use_fieldset %}_group{% endif %}">{{ field.label }}</a>{% endif %}
+      {% endfor %}
+      {% if request.FILES %}<p>{% translate "Select the attachments again before saving." %}</p>{% endif %}
+    </div>
+  {% endif %}
   {% for field in form %}
-    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-    {{ field }}
-    {% if field.help_text %}<span class="help">{{ field.help_text }}</span>{% endif %}
-    {{ field.errors }}
+    {% if field.use_fieldset %}
+      <fieldset class="entry-field full" id="{{ field.auto_id }}_group" tabindex="-1">
+        <legend>{{ field.label }}</legend>
+        {% if field|length %}{{ field }}{% else %}<span class="muted">{% translate "No open issues found." %}</span>{% endif %}
+        {{ field.errors }}
+      </fieldset>
+    {% else %}
+      <div class="entry-field{% if field.name == 'title' or field.name == 'text' or field.name == 'attachments' %} full{% endif %}">
+        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+        {{ field }}
+        {% if field.help_text %}<span class="help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</span>{% endif %}
+        {{ field.errors }}
+      </div>
+    {% endif %}
   {% endfor %}
-  <div><button type="submit" class="button primary">{{ submit_label }}</button></div>
+  <div class="form-actions full">
+    <button type="submit" class="button primary">{{ submit_label }}</button>
+    <a class="button" href="{{ cancel_url }}">{% translate "Cancel" %}</a>
+  </div>
 </form>

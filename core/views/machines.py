@@ -75,7 +75,9 @@ def machine_detail(request, pk):
     entries = machine.log_entries.select_related(
         "author", "contact", "equipment__type", "new_owner", "resolved_by"
     ).prefetch_related("resolved_issues", "attachments")
-    if kind in LogKind.values:
+    if kind not in LogKind.values:
+        kind = ""
+    if kind:
         entries = entries.filter(kind=kind)
     installations = LogEntry.objects.filter(
         equipment=OuterRef("pk"), machine=machine, kind=LogKind.EQUIPMENT_INSTALL
@@ -98,5 +100,6 @@ def machine_detail(request, pk):
         "page": Paginator(entries, 30).get_page(request.GET.get("page")),
         "kind_filter": [(value, label) for value, label in LogKind.choices if value in present_kinds],
         "selected_kind": kind,
+        "selected_kind_label": LogKind(kind).label if kind else "",
     }
     return render(request, "core/machine_detail.html", context)

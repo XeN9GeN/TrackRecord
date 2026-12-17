@@ -4,13 +4,13 @@
 {% block title %}{{ entry.title }}{% endblock %}
 
 {% block content %}
-{% if entry.machine %}<p><a href="{% url 'core:machine_detail' entry.machine.pk %}">← {{ entry.machine }}</a></p>{% endif %}
+{% if entry.machine %}<p><a href="{% url 'core:machine_detail' entry.machine.pk %}">← {{ entry.machine }}</a></p>{% elif entry.equipment %}<p><a href="{% url 'core:equipment_detail' entry.equipment_id %}">← {{ entry.equipment }}</a></p>{% endif %}
 <section class="card">
   <div class="row">
-    <span></span>
+    <h1>{{ entry.title }}</h1>
     {% if can_amend %}<a class="button" href="{% url 'core:log_entry_amend' entry.pk %}">{% translate "Edit entry" %}</a>{% endif %}
   </div>
-  <ul class="feed">{% include "core/_entry.html" %}</ul>
+  <ul class="feed">{% include "core/_entry.html" with detail=True %}</ul>
   <dl class="facts">
     <dt>{% translate "Recorded at" %}</dt><dd>{{ entry.created_at|date:"d.m.Y H:i" }}</dd>
     {% if entry.owner_snapshot %}<dt>{% translate "Owner at the time" %}</dt><dd>{{ entry.owner_snapshot }}</dd>{% endif %}

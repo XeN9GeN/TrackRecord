@@ -44,29 +44,8 @@
   </aside>
 </div>
 
-<section class="card">
+<section class="card" id="history">
   <h2>{% translate "History" %}</h2>
-  {% if kind_filter %}
-    <nav class="filters">
-      <a href="?" class="{% if not selected_kind %}active{% endif %}">{% translate "All" %}</a>
-      {% for value, label in kind_filter %}
-        <a href="?kind={{ value }}" class="{% if value == selected_kind %}active{% endif %}">{{ label }}</a>
-      {% endfor %}
-    </nav>
-  {% endif %}
-  <ul class="feed">
-    {% for entry in page %}
-      {% include "core/_entry.html" with show_machine=True %}
-    {% empty %}
-      <li class="muted">{% translate "No entries yet." %}</li>
-    {% endfor %}
-  </ul>
-  {% if page.has_other_pages %}
-    <nav class="filters">
-      {% if page.has_previous %}<a href="?kind={{ selected_kind }}&amp;page={{ page.previous_page_number }}">← {% translate "Newer" %}</a>{% endif %}
-      <span class="muted">{{ page.number }} / {{ page.paginator.num_pages }}</span>
-      {% if page.has_next %}<a href="?kind={{ selected_kind }}&amp;page={{ page.next_page_number }}">{% translate "Older" %} →</a>{% endif %}
-    </nav>
-  {% endif %}
+  {% include "core/_history.html" with show_machine=True %}
 </section>
 {% endblock %}

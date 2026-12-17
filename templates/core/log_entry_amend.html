@@ -4,8 +4,9 @@
 {% block title %}{% translate "Edit entry" %}{% endblock %}
 
 {% block content %}
-<p><a href="{% url 'core:log_entry_detail' entry.pk %}">← {{ entry.title }}</a></p>
-<section class="card">
+{% url 'core:log_entry_detail' entry.pk as cancel_url %}
+<p class="breadcrumb"><a href="{{ cancel_url }}">← {{ entry.title }}</a></p>
+<section class="card editor">
   <h1>{% translate "Edit entry" %}</h1>
   <p class="muted">{% translate "You can edit the title and description and add attachments. Previous text versions and existing attachments are kept." %}</p>
   {% include "core/_form.html" with submit_label=_("Save") %}

@@ -71,6 +71,7 @@ def equipment_detail(request, pk):
         "page": Paginator(entries, 30).get_page(request.GET.get("page")),
         "kind_filter": [(value, label) for value, label in LogKind.choices if value in present_kinds],
         "selected_kind": kind,
+        "selected_kind_label": LogKind(kind).label if kind else "",
         "can_write_off": equipment.state in (EquipmentState.IN_STOCK, EquipmentState.REMOVED),
     }
     return render(request, "core/equipment_detail.html", context)

@@ -4,8 +4,9 @@
 {% block title %}{{ kind.label }}{% endblock %}
 
 {% block content %}
-<p><a href="{% url 'core:machine_detail' machine.pk %}">← {{ machine }}</a></p>
-<section class="card">
+{% url 'core:machine_detail' machine.pk as cancel_url %}
+<p class="breadcrumb"><a href="{{ cancel_url }}">← {{ machine }}</a></p>
+<section class="card editor">
   <div class="row">
     <h1>{{ kind.label }}</h1>
     <a href="?">{% translate "Change kind" %}</a>

@@ -4,10 +4,10 @@
 {% block content %}
 <h1>{% translate "Overview" %}</h1>
 <div class="metrics">
-  <a class="card" href="{% url 'core:home' %}">{% translate "Machines" %}<strong>{{ totals.machines }}</strong></a>
-  <a class="card" href="{% url 'core:issues' %}">{% translate "Open issues" %}<strong>{{ issue_count }}</strong></a>
-  <a class="card" href="{% url 'core:home' %}?status=under_repair">{% translate "Under repair" %}<strong>{{ totals.repairs }}</strong></a>
-  <a class="card" href="{% url 'core:home' %}?contact=overdue">{% translate "No contact in 90 days" %}<strong>{{ overdue }}</strong></a>
+  <a class="card metric-machines" href="{% url 'core:home' %}">{% include "core/_icon.html" with icon="machines" %}{% translate "Machines" %}<strong>{{ totals.machines }}</strong></a>
+  <a class="card metric-issues" href="{% url 'core:issues' %}">{% include "core/_icon.html" with icon="issues" %}{% translate "Open issues" %}<strong>{{ issue_count }}</strong></a>
+  <a class="card metric-repair" href="{% url 'core:home' %}?status=under_repair">{% include "core/_icon.html" with icon="repair" %}{% translate "Under repair" %}<strong>{{ totals.repairs }}</strong></a>
+  <a class="card metric-clock" href="{% url 'core:home' %}?contact=overdue">{% include "core/_icon.html" with icon="clock" %}{% translate "No contact in 90 days" %}<strong>{{ overdue }}</strong></a>
 </div>
 <div class="grid">
   <section class="card">

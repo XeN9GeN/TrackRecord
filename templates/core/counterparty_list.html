@@ -15,7 +15,7 @@
 {% include "core/_list_filters.html" %}
 
 <section class="card table-scroll">
-  <table>
+  <table class="records">
     <thead>
       <tr>
         <th>{% translate "Counterparty" %}</th>
@@ -30,13 +30,13 @@
     <tbody>
       {% for counterparty in counterparties %}
         <tr>
-          <td><a href="{% url 'core:counterparty_detail' counterparty.pk %}">{{ counterparty.name }}</a></td>
-          <td>{{ counterparty.inn|default:"—" }}</td>
-          <td>{{ counterparty.region|default:"—" }}</td>
-          <td>{{ counterparty.machine_count }}</td>
-          <td>{{ counterparty.active_contact_count }}</td>
-          <td>{{ counterparty.last_contact_at|date:"d.m.Y"|default:"—" }}</td>
-          <td>{% if counterparty.is_active %}{% translate "Active" %}{% else %}<span class="muted">{% translate "Inactive" %}</span>{% endif %}</td>
+          <td data-label="{% translate 'Counterparty' %}"><a href="{% url 'core:counterparty_detail' counterparty.pk %}">{{ counterparty.name }}</a></td>
+          <td data-label="{% translate 'INN' %}">{{ counterparty.inn|default:"—" }}</td>
+          <td data-label="{% translate 'Region' %}">{{ counterparty.region|default:"—" }}</td>
+          <td data-label="{% translate 'Machines' %}">{{ counterparty.machine_count }}</td>
+          <td data-label="{% translate 'Active contacts' %}">{{ counterparty.active_contact_count }}</td>
+          <td data-label="{% translate 'Last contact' %}">{{ counterparty.last_contact_at|date:"d.m.Y"|default:"—" }}</td>
+          <td data-label="{% translate 'Status' %}">{% if counterparty.is_active %}{% translate "Active" %}{% else %}<span class="muted">{% translate "Inactive" %}</span>{% endif %}</td>
         </tr>
       {% empty %}
         <tr><td colspan="7" class="muted">{% translate "No counterparties found." %}</td></tr>

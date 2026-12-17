@@ -8,7 +8,7 @@
 <section class="card">
   <h1>{% translate "New entry" %}</h1>
   <p class="muted">{% translate "What happened?" %}</p>
-  <nav class="filters">
+  <nav class="filters event-types">
     {% for kind in form_kinds %}
       <a href="?kind={{ kind.value }}">{{ kind.label }}</a>
     {% endfor %}

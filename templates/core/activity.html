@@ -1,14 +1,10 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n %}
 {% block title %}{% if issues %}{% translate "Open issues" %}{% else %}{% translate "Event feed" %}{% endif %}{% endblock %}
 {% block content %}
 <h1>{% if issues %}{% translate "Open issues" %}{% else %}{% translate "Event feed" %}{% endif %}</h1>
 {% if issues %}{% url 'core:issues' as reset_url %}{% else %}{% url 'core:feed' as reset_url %}{% endif %}
-<details class="activity-filters" open{% if not active_filters and not filter_form.errors %} data-collapse-mobile{% endif %}>
-  <summary>{% translate "Search and filters" %} · {{ page.paginator.count }}</summary>
-  {% include "core/_list_filters.html" %}
-</details>
-<script src="{% static 'js/activity.js' %}"></script>
+{% include "core/_list_filters.html" %}
 <section class="card">{% include "core/_activity.html" %}</section>
 {% include "core/_list_pagination.html" %}
 {% endblock %}

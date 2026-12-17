@@ -4,8 +4,9 @@
 {% block title %}{% translate "Equipment write-off" %}{% endblock %}
 
 {% block content %}
-<p><a href="{% url 'core:equipment_detail' equipment.pk %}">← {{ equipment }}</a></p>
-<section class="card">
+{% url 'core:equipment_detail' equipment.pk as cancel_url %}
+<p class="breadcrumb"><a href="{{ cancel_url }}">← {{ equipment }}</a></p>
+<section class="card editor">
   <h1>{% translate "Equipment write-off" %}</h1>
   <p>{{ equipment }}</p>
   <p class="muted">{% translate "The equipment will be written off. A new log entry will record the reason." %}</p>
