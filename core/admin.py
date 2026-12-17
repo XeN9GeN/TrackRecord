@@ -67,7 +67,7 @@ class StateHistoryAdmin(SimpleHistoryAdmin):
         return super().history_form_view(request, object_id, version_id, extra_context)
 
 
-class ContactPersonInline(admin.TabularInline):
+class ContactPersonInline(admin.StackedInline):
     model = ContactPerson
     extra = 0
     fields = ["full_name", "position", "phones", "email", "is_active"]
@@ -78,6 +78,14 @@ class CounterpartyAdmin(SimpleHistoryAdmin):
     list_display = ["name", "inn", "region", "is_active"]
     list_filter = ["is_active"]
     search_fields = ["name", "inn", "region"]
+    search_help_text = _("Search by name, INN or region.")
+    fieldsets = (
+        (None, {"fields": ("name", "inn", "region", "notes")}),
+        (_("Availability"), {
+            "fields": ("is_active",),
+            "description": _("Clear Active to retire a counterparty and keep its history."),
+        }),
+    )
     inlines = [ContactPersonInline]
 
     def has_delete_permission(self, request, obj=None):
@@ -90,6 +98,8 @@ class ContactPersonAdmin(SimpleHistoryAdmin):
     list_display = ["full_name", "position", "counterparty", "phones", "email", "is_active"]
     list_filter = ["is_active"]
     search_fields = ["full_name", "phones", "email", "counterparty__name"]
+    search_help_text = _("Search by name, phone, email or counterparty.")
+    list_select_related = ("counterparty",)
     autocomplete_fields = ["counterparty"]
 
 
@@ -109,6 +119,19 @@ class MachineAdmin(StateHistoryAdmin):
     list_display = ["__str__", "current_owner", "status", "last_contact_at"]
     list_filter = ["status", "model"]
     search_fields = ["factory_number", "model__name", "current_owner__name"]
+    list_select_related = ("model", "current_owner")
+    search_help_text = _("Search by factory number, model or owner.")
+    autocomplete_fields = ["model"]
+    fieldsets = (
+        (_("Machine identification"), {
+            "fields": ("model", "factory_number"),
+            "description": _("The model and factory number are fixed after creation."),
+        }),
+        (_("Current state"), {
+            "fields": ("current_owner", "status", "last_contact_at", "created_at"),
+            "description": _("Change the owner or status by adding a journal entry."),
+        }),
+    )
     # Owner and status are changed only by log entries (ADR-0002).
     readonly_fields = ["current_owner", "status", "last_contact_at", "created_at"]
 
@@ -123,7 +146,17 @@ class MachineAdmin(StateHistoryAdmin):
 class EquipmentAdmin(StateHistoryAdmin):
     list_display = ["__str__", "production_year", "software_version", "state", "current_machine"]
     list_filter = ["state", "type"]
-    search_fields = ["serial_number", "type__name"]
+    search_fields = ["serial_number", "type__name", "software_version", "current_machine__factory_number"]
+    search_help_text = _("Search by serial number, type, software version or machine number.")
+    list_select_related = ("type", "current_machine__model")
+    autocomplete_fields = ["type"]
+    fieldsets = (
+        (_("Equipment identification"), {"fields": ("type", "serial_number", "production_year")}),
+        (_("Current state"), {
+            "fields": ("state", "current_machine", "software_version"),
+            "description": _("Record installation, removal, write-off and software changes in the journal."),
+        }),
+    )
     # State, location and software version are changed only by log entries (ADR-0002).
     readonly_fields = ["state", "current_machine", "software_version"]
 
@@ -134,7 +167,9 @@ class LogEntryAdmin(admin.ModelAdmin):
 
     list_display = ["event_date", "kind", "title", "machine", "author", "issue_status"]
     list_filter = ["kind", "issue_status", "source"]
-    search_fields = ["title", "machine__factory_number"]
+    search_fields = ["title", "machine__factory_number", "author__username"]
+    search_help_text = _("Search by title, machine number or author username.")
+    list_select_related = ("machine__model", "author")
     date_hierarchy = "event_date"
     exclude = ["search_vector"]
     readonly_fields = ["entry_history"]

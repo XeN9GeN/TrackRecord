@@ -1,0 +1,25 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+{% block content_title %}
+  {% if original_opts %}{{ block.super }}{% else %}
+  <h1>{{ opts.verbose_name|capfirst }} · {% if add %}{% translate "Creation" %}{% elif has_change_permission %}{% translate "Editing" %}{% else %}{% translate "Viewing" %}{% endif %}</h1>
+  {% endif %}
+{% endblock %}
+{% block object-tools-items %}
+  {{ block.super }}
+  {% if opts.label_lower == "core.machine" and perms.core.view_machine and perms.core.view_logentry and perms.core.view_contactperson %}
+    <li><a href="{% url 'core:machine_detail' original.pk %}">{% translate "Open machine" %}</a></li>
+  {% elif opts.label_lower == "core.equipment" and perms.core.view_equipment and perms.core.view_logentry %}
+    <li><a href="{% url 'core:equipment_detail' original.pk %}">{% translate "Open equipment" %}</a></li>
+  {% elif opts.label_lower == "core.logentry" and perms.core.view_logentry %}
+    <li><a href="{% url 'core:log_entry_detail' original.pk %}">{% translate "Open journal entry" %}</a></li>
+  {% endif %}
+{% endblock %}
+{% block field_sets %}
+  {% if opts.label_lower == "auth.user" and not user.is_superuser %}
+    <p class="admin-note">{% translate "Only superusers can grant administrative access. Save a new account before assigning the engineer group." %}</p>
+  {% elif opts.label_lower == "core.logentry" %}
+    <p class="admin-note">{% translate "Journal entries are read-only here. Record corrections in the application." %}</p>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

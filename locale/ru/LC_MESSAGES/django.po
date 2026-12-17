@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TrackRecord\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 00:00+0700\n"
+"POT-Creation-Date: 2026-12-18 00:05+0700\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -21,7 +21,63 @@ msgstr "Администрирование TrackRecord"
 msgid "Administration"
 msgstr "Администрирование"
 
-#: core/admin.py:142 core/admin.py:147 templates/core/journal/detail.html:22
+#: core/admin.py:81
+msgid "Search by name, INN or region."
+msgstr "Поиск по названию, ИНН или региону."
+
+#: core/admin.py:84
+msgid "Availability"
+msgstr "Активность"
+
+#: core/admin.py:86
+msgid "Clear Active to retire a counterparty and keep its history."
+msgstr ""
+"Чтобы прекратить работу с контрагентом и сохранить историю, снимите отметку "
+"активности."
+
+#: core/admin.py:101
+msgid "Search by name, phone, email or counterparty."
+msgstr "Поиск по ФИО, телефону, электронной почте или контрагенту."
+
+#: core/admin.py:123
+msgid "Search by factory number, model or owner."
+msgstr "Поиск по заводскому номеру, модели или владельцу."
+
+#: core/admin.py:126
+msgid "Machine identification"
+msgstr "Данные машины"
+
+#: core/admin.py:128
+msgid "The model and factory number are fixed after creation."
+msgstr "После сохранения машины изменить модель и заводской номер нельзя."
+
+#: core/admin.py:130 core/admin.py:155
+msgid "Current state"
+msgstr "Текущее состояние"
+
+#: core/admin.py:132
+msgid "Change the owner or status by adding a journal entry."
+msgstr "Для смены владельца или статуса добавьте запись в журнал."
+
+#: core/admin.py:150
+msgid "Search by serial number, type, software version or machine number."
+msgstr ""
+"Поиск по серийному номеру, типу, версии ПО или заводскому номеру машины."
+
+#: core/admin.py:154
+msgid "Equipment identification"
+msgstr "Данные оборудования"
+
+#: core/admin.py:157
+msgid ""
+"Record installation, removal, write-off and software changes in the journal."
+msgstr "Установку, снятие, списание и смену версии ПО оформляйте через журнал."
+
+#: core/admin.py:171
+msgid "Search by title, machine number or author username."
+msgstr "Поиск по заголовку, заводскому номеру машины или логину автора."
+
+#: core/admin.py:177 core/admin.py:182 templates/core/journal/detail.html:22
 msgid "Previous versions"
 msgstr "Предыдущие версии"
 
@@ -1081,6 +1137,54 @@ msgstr "Запись добавлена."
 msgid "Entry updated."
 msgstr "Запись обновлена."
 
+#: templates/admin/change_form.html:5
+msgid "Creation"
+msgstr "Создание"
+
+#: templates/admin/change_form.html:5
+msgid "Editing"
+msgstr "Редактирование"
+
+#: templates/admin/change_form.html:5
+msgid "Viewing"
+msgstr "Просмотр"
+
+#: templates/admin/change_form.html:11
+msgid "Open machine"
+msgstr "Открыть карточку машины"
+
+#: templates/admin/change_form.html:13
+msgid "Open equipment"
+msgstr "Открыть карточку оборудования"
+
+#: templates/admin/change_form.html:15
+msgid "Open journal entry"
+msgstr "Открыть запись журнала"
+
+#: templates/admin/change_form.html:20
+msgid ""
+"Only superusers can grant administrative access. Save a new account before "
+"assigning the engineer group."
+msgstr ""
+"Доступ к администрированию выдаёт только суперпользователь. Чтобы назначить "
+"группу Engineer, сначала сохраните новую учётную запись."
+
+#: templates/admin/change_form.html:22
+msgid ""
+"Journal entries are read-only here. Record corrections in the application."
+msgstr ""
+"Здесь записи журнала доступны только для просмотра. Вносите исправления в "
+"основном интерфейсе."
+
+#: templates/admin/change_list.html:11
+msgid "Filters applied"
+msgstr "Фильтры применены"
+
+#: templates/admin/change_list.html:11
+msgid "Filters"
+msgstr "Фильтры"
+
+#: templates/admin/change_list_object_tools.html:4
 #: templates/admin/index.html:17
 msgid "Add"
 msgstr "Добавить"

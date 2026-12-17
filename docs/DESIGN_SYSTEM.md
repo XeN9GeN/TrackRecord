@@ -83,3 +83,17 @@ from the consuming component and check its default, hover, focus and error
 states where applicable. Check the login, overview, directory, detail and
 entry pages at phone, tablet and desktop widths. See [deployment](DEPLOY.md)
 for production cache behavior.
+
+## Django administration
+
+The overrides in `templates/admin/` extend Django's templates. Load only
+`tokens.css` and `admin.css` alongside Django's styles to preserve native
+widgets, theme switching and popup forms. The dashboard groups the models
+provided by Django for the current user. Keep access rules in the admin
+classes and check detail page permissions before offering shortcuts.
+
+At widths up to 1024px, list filters can collapse above the results.
+At widths up to 767px, `admin-list.js` uses translated column headings
+as row labels and keeps the sortable headers and selection controls.
+Without JavaScript the standard table and filters remain available.
+Check for clipping inside form rows as well as page overflow.

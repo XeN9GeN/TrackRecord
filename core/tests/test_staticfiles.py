@@ -18,7 +18,7 @@ def test_production_asset_releases(tmp_path):
         return json.loads((tmp_path / "staticfiles.json").read_text())["paths"]
 
     paths = collect()
-    for name in ("css/tokens.css", "js/navigation.js", "js/searchable-select.js", "admin/css/base.css"):
+    for name in ("css/tokens.css", "css/admin.css", "js/admin-list.js", "js/navigation.js", "js/searchable-select.js", "admin/css/base.css"):
         assert re.search(r"\.[0-9a-f]{12}\.", paths[name])
         assert (tmp_path / paths[name]).is_file()
 

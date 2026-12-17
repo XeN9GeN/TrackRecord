@@ -178,3 +178,33 @@ def test_dashboard_only_lists_visible_models(client, engineer):
     assert reverse("admin:core_equipment_changelist") not in html
     assert reverse("admin:auth_user_changelist") not in html
     assert html.count('class="admin-row"') == 1
+
+
+def test_machine_link_requires_all_detail_permissions(client, engineer, machine):
+    engineer.is_staff = True
+    engineer.save()
+    engineer.user_permissions.add(Permission.objects.get(codename="view_machine"))
+    client.force_login(engineer)
+    url = reverse("admin:core_machine_change", args=[machine.pk])
+    response = client.get(url)
+    assert response.status_code == 200
+    assert reverse("core:machine_detail", args=[machine.pk]) not in response.content.decode()
+
+
+def test_admin_search_and_journal_link(client, administrator, engineer, machine, equipment):
+    entry = create_log_entry(
+        author=engineer, machine=machine, equipment=equipment, kind=LogKind.EQUIPMENT_INSTALL,
+        title="Installed", software_version="2.0",
+    )
+    client.force_login(administrator)
+    for model, query, expected in (
+        ("equipment", "2.0", equipment),
+        ("equipment", machine.factory_number, equipment),
+        ("logentry", engineer.username, entry),
+    ):
+        response = client.get(reverse(f"admin:core_{model}_changelist"), {"q": query})
+        assert list(response.context["cl"].result_list) == [expected]
+    url = reverse("admin:core_logentry_change", args=[entry.pk])
+    html = client.get(url).content.decode()
+    assert f'href="{reverse("core:log_entry_detail", args=[entry.pk])}"' in html
+    assert 'name="_save"' not in html
