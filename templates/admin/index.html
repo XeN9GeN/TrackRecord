@@ -1,0 +1,28 @@
+{% extends "admin/index.html" %}
+{% load i18n admin_sections %}
+{% block content %}
+  {% admin_sections app_list as sections %}
+  <div id="content-main" class="admin-sections">
+    {% for title, models in sections %}
+      <section class="module">
+        <h2>{{ title }}</h2>
+        {% for model in models %}
+          <div class="admin-row">
+            {% if model.admin_url %}
+              <a href="{{ model.admin_url }}">{{ model.name }}</a>
+            {% else %}
+              <span>{{ model.name }}</span>
+            {% endif %}
+            {% if model.add_url %}
+              <a class="admin-add" href="{{ model.add_url }}" aria-label="{% translate 'Add' %} · {{ model.name }}">+ {% translate "Add" %}</a>
+            {% elif model.view_only %}
+              <small>{% translate "View only" %}</small>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </section>
+    {% empty %}
+      <p>{% translate "You don’t have permission to view or edit anything." %}</p>
+    {% endfor %}
+  </div>
+{% endblock %}

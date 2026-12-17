@@ -1,0 +1,98 @@
+/* Keep Django's native dark palette and theme switch. */
+:root {
+  --font-family-primary: var(--font-sans);
+  --header-bg: var(--nav-bg);
+  --header-color: var(--nav-brand);
+  --header-link-color: var(--nav-text);
+  --breadcrumbs-bg: var(--nav-hover);
+  --breadcrumbs-fg: var(--nav-text);
+  --primary: var(--nav-current);
+  --button-bg: var(--accent);
+  --button-hover-bg: var(--accent-strong);
+  --default-button-bg: var(--accent);
+  --default-button-hover-bg: var(--accent-strong);
+  --object-tools-bg: var(--accent);
+  --object-tools-hover-bg: var(--accent-strong);
+}
+
+html[data-theme="light"] {
+  --body-fg: var(--text);
+  --link-fg: var(--accent);
+  --link-hover-color: var(--accent-strong);
+  --hairline-color: var(--border);
+  --admin-canvas: var(--bg);
+}
+
+@media (prefers-color-scheme: light) {
+  html[data-theme="auto"] {
+    --body-fg: var(--text);
+    --link-fg: var(--accent);
+    --link-hover-color: var(--accent-strong);
+    --hairline-color: var(--border);
+    --admin-canvas: var(--bg);
+  }
+}
+
+body { background: var(--admin-canvas, var(--body-bg)); }
+#header { text-transform: none; }
+#site-name, #site-name a { font-size: var(--font-brand); font-weight: 700; }
+#header #site-name a { color: var(--nav-brand); }
+#user-tools, #logout-form button { font-size: var(--font-caption); text-transform: none; }
+#content h1 { font-size: var(--font-page); font-weight: 700; overflow-wrap: anywhere; }
+#content h2 { overflow-wrap: anywhere; }
+#content .module h2 {
+  font-size: var(--font-small);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+#content .module, #content-related {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+#content-related #recent-actions-module { background: var(--body-bg); }
+#content-related #recent-actions-module h2 { background: var(--primary); color: var(--text-inverse); }
+#recent-actions-module ul { overflow-wrap: anywhere; }
+.dashboard #content { width: auto; max-width: 1280px; margin-inline: auto; }
+.dashboard #content-main {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: var(--space-lg);
+  align-items: start;
+}
+.admin-sections .module { margin: 0; }
+.admin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-lg);
+  border-top: 1px solid var(--hairline-color);
+  overflow-wrap: anywhere;
+}
+.admin-row a {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  font-weight: 600;
+}
+.admin-row > :first-child { flex: 1; }
+.admin-row small, .admin-add { font-size: var(--font-caption); max-width: 45%; }
+.admin-row:hover { background: var(--darkened-bg); }
+.admin-row:last-child { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+@media (max-width: 767px) {
+  .dashboard #content-related { margin-top: var(--space-lg); }
+  #header, div.breadcrumbs { overflow-wrap: anywhere; }
+}
+@media (min-width: 768px) {
+  .dashboard #content:has(#content-related) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    gap: var(--space-lg);
+    align-items: start;
+  }
+  .dashboard #content h1 { grid-column: 1 / -1; margin: 0; }
+  .dashboard #content-related { margin: 0; width: auto; }
+}

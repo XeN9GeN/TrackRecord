@@ -155,3 +155,26 @@ def test_state_history_is_viewable_but_cannot_be_restored(
     assert equipment.software_version == "2.0"
     assert obj.history.count() == history_count
     assert machine.log_entries.count() == log_count
+
+
+def test_dashboard_retains_allowed_actions(client, administrator):
+    client.force_login(administrator)
+    response = client.get(reverse("admin:index"))
+    for name in ("machine", "equipment", "counterparty", "contactperson", "machinemodel", "equipmenttype"):
+        assert reverse(f"admin:core_{name}_add") in response.content.decode()
+    assert reverse("admin:core_logentry_changelist") in response.content.decode()
+    assert reverse("admin:core_logentry_add") not in response.content.decode()
+    assert reverse("admin:auth_group_add") not in response.content.decode()
+
+
+def test_dashboard_only_lists_visible_models(client, engineer):
+    engineer.is_staff = True
+    engineer.save()
+    engineer.user_permissions.add(Permission.objects.get(codename="view_machine"))
+    client.force_login(engineer)
+    html = client.get(reverse("admin:index")).content.decode()
+    assert reverse("admin:core_machine_changelist") in html
+    assert reverse("admin:core_machine_add") not in html
+    assert reverse("admin:core_equipment_changelist") not in html
+    assert reverse("admin:auth_user_changelist") not in html
+    assert html.count('class="admin-row"') == 1

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TrackRecord\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 22:18+0700\n"
+"POT-Creation-Date: 2026-12-18 00:00+0700\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -17,7 +17,11 @@ msgstr ""
 msgid "TrackRecord administration"
 msgstr "Администрирование TrackRecord"
 
-#: core/admin.py:141 core/admin.py:146 templates/core/journal/detail.html:22
+#: core/admin.py:23 templates/base.html:31
+msgid "Administration"
+msgstr "Администрирование"
+
+#: core/admin.py:142 core/admin.py:147 templates/core/journal/detail.html:22
 msgid "Previous versions"
 msgstr "Предыдущие версии"
 
@@ -992,6 +996,18 @@ msgstr "Слишком длинный текст."
 msgid "%(equipment)s is not installed on this machine."
 msgstr "%(equipment)s не установлено на этой машине."
 
+#: core/templatetags/admin_sections.py:9
+msgid "Fleet and journal"
+msgstr "Техника и журнал"
+
+#: core/templatetags/admin_sections.py:10
+msgid "Business contacts"
+msgstr "Контрагенты и контакты"
+
+#: core/templatetags/admin_sections.py:11
+msgid "Models and types"
+msgstr "Модели и типы"
+
 #: core/templatetags/navigation.py:31 templates/core/dashboard/overview.html:3
 #: templates/core/dashboard/overview.html:5
 msgid "Overview"
@@ -1017,6 +1033,11 @@ msgstr "Замечания"
 #: templates/core/counterparties/list.html:8
 msgid "Counterparties"
 msgstr "Контрагенты"
+
+#: core/tests/browser/test_directories.py:40
+#: templates/core/dashboard/overview.html:25
+msgid "Favorite machines"
+msgstr "Избранные машины"
 
 #: core/tests/test_equipment_views.py:83 templates/core/equipment/list.html:42
 msgid "No equipment found."
@@ -1060,6 +1081,18 @@ msgstr "Запись добавлена."
 msgid "Entry updated."
 msgstr "Запись обновлена."
 
+#: templates/admin/index.html:17
+msgid "Add"
+msgstr "Добавить"
+
+#: templates/admin/index.html:19
+msgid "View only"
+msgstr "Только просмотр"
+
+#: templates/admin/index.html:25
+msgid "You don’t have permission to view or edit anything."
+msgstr "У вас нет прав на просмотр или изменение данных."
+
 #: templates/base.html:13
 msgid "Menu"
 msgstr "Меню"
@@ -1070,10 +1103,6 @@ msgstr "Меню"
 #: templates/core/machines/detail.html:72
 msgid "New entry"
 msgstr "Новая запись"
-
-#: templates/base.html:31
-msgid "Administration"
-msgstr "Администрирование"
 
 #: templates/base.html:35
 msgid "Log out"
@@ -1211,10 +1240,6 @@ msgstr "Требуют внимания"
 #: templates/core/dashboard/overview.html:20
 msgid "Issues open over 30 days"
 msgstr "Замечания старше 30 дней"
-
-#: templates/core/dashboard/overview.html:25
-msgid "Favorite machines"
-msgstr "Избранные машины"
 
 #: templates/core/dashboard/overview.html:27
 msgid "Add favorites from a machine page."

@@ -20,6 +20,7 @@ from .roles import ENGINEER
 
 admin.site.site_header = _("TrackRecord administration")
 admin.site.site_title = "TrackRecord"
+admin.site.index_title = _("Administration")
 
 admin.site.unregister(User)
 
