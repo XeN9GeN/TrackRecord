@@ -1,4 +1,4 @@
-{% load static i18n %}<!doctype html>
+{% load static i18n navigation %}<!doctype html>
 <html lang="{{ LANGUAGE_CODE|default:'ru' }}">
 <head>
   <meta charset="utf-8">
@@ -19,6 +19,7 @@
   {% endwith %}
 </head>
 <body{% if user.is_authenticated %} class="workspace"{% endif %}>
+  {% workspace_navigation user request.resolver_match.url_name|default:"" as menu %}
   <header class="topbar">
     {% if user.is_authenticated %}
       <button class="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false" aria-label="{% translate 'Menu' %}" hidden>
@@ -27,7 +28,7 @@
     {% endif %}
     <a class="brand" href="{% url 'core:home' %}">{% include "core/_icon.html" with icon="machines" %}TrackRecord</a>
     {% if user.is_authenticated %}
-      {% if perms.core.add_logentry and perms.core.view_machine and perms.core.view_logentry %}
+      {% if menu.can_create %}
         {% if request.resolver_match.url_name == "machine_detail" %}
           {% url 'core:log_entry_create' machine.pk as entry_url %}
         {% else %}
@@ -35,16 +36,8 @@
         {% endif %}
         <a class="quick-entry" href="{{ entry_url }}">+ {% translate "New entry" %}</a>
       {% endif %}
-      {% with route=request.resolver_match.url_name %}
       <nav class="topnav" id="navigation">
-        {% if perms.core.view_machine and perms.core.view_logentry and perms.core.view_equipment and perms.core.view_contactperson %}
-          <a href="{% url 'core:overview' %}"{% if route == "overview" %} aria-current="page"{% endif %}>{% include "core/_icon.html" with icon="overview" %}{% translate "Overview" %}</a>
-          <a href="{% url 'core:feed' %}"{% if route == "feed" %} aria-current="page"{% endif %}>{% include "core/_icon.html" with icon="feed" %}{% translate "Event feed" %}</a>
-          <a href="{% url 'core:issues' %}"{% if route == "issues" %} aria-current="page"{% endif %}>{% include "core/_icon.html" with icon="issues" %}{% translate "Open issues" %}</a>
-        {% endif %}
-        <a class="directory" href="{% url 'core:home' %}"{% if route == "home" or route == "machine_detail" %} aria-current="location"{% endif %}>{% include "core/_icon.html" with icon="machines" %}{% translate "Machines" %}</a>
-        <a href="{% url 'core:counterparty_list' %}"{% if route == "counterparty_list" or route == "counterparty_detail" %} aria-current="location"{% endif %}>{% include "core/_icon.html" with icon="partners" %}{% translate "Counterparties" %}</a>
-        <a href="{% url 'core:equipment_list' %}"{% if route == "equipment_list" or route == "equipment_detail" %} aria-current="location"{% endif %}>{% include "core/_icon.html" with icon="equipment" %}{% translate "Equipment" %}</a>
+        {% include "core/_nav_links.html" with links=menu.main only %}
         {% block nav %}{% endblock %}
         <div class="account">
           {% if user.is_staff %}<a href="{% url 'admin:index' %}">{% include "core/_icon.html" with icon="admin" %}{% translate "Administration" %}</a>{% endif %}
@@ -55,7 +48,6 @@
           </form>
         </div>
       </nav>
-      {% endwith %}
       <script src="{% static 'js/navigation.js' %}?v=2" defer></script>
     {% endif %}
   </header>
@@ -67,15 +59,10 @@
     {% endif %}
     {% block content %}{% endblock %}
   </main>
-  {% if perms.core.view_machine and perms.core.view_logentry and perms.core.view_equipment and perms.core.view_contactperson %}
-    {% with route=request.resolver_match.url_name %}
-      <nav class="mobile-tabs" aria-label="{% translate 'Quick navigation' %}">
-        <a href="{% url 'core:overview' %}"{% if route == "overview" %} aria-current="page"{% endif %}>{% include "core/_icon.html" with icon="overview" %}{% translate "Overview" %}</a>
-        <a href="{% url 'core:home' %}"{% if route == "home" or route == "machine_detail" %} aria-current="location"{% endif %}>{% include "core/_icon.html" with icon="machines" %}{% translate "Machines" %}</a>
-        <a href="{% url 'core:feed' %}"{% if route == "feed" or route == "log_entry_detail" %} aria-current="location"{% endif %}>{% include "core/_icon.html" with icon="feed" %}{% translate "Feed" %}</a>
-        <a href="{% url 'core:issues' %}"{% if route == "issues" %} aria-current="page"{% endif %}>{% include "core/_icon.html" with icon="issues" %}{% translate "Issues" %}</a>
-      </nav>
-    {% endwith %}
+  {% if menu.tabs %}
+    <nav class="mobile-tabs" aria-label="{% translate 'Quick navigation' %}">
+      {% include "core/_nav_links.html" with links=menu.tabs compact=True only %}
+    </nav>
   {% endif %}
 </body>
 </html>

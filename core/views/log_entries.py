@@ -7,11 +7,12 @@ from django.utils.translation import gettext as _
 
 from ..forms.log_entries import FORM_KINDS, AmendLogEntryForm, LogEntryForm
 from ..models import LogEntry, LogKind, Machine
+from ..roles import CREATE_ENTRY
 from ..services import amend_log_entry, can_amend, create_log_entry
 
 
 @login_required
-@permission_required(("core.view_machine", "core.view_logentry", "core.add_logentry"), raise_exception=True)
+@permission_required(CREATE_ENTRY, raise_exception=True)
 def log_entry_create(request, machine_pk):
     machine = get_object_or_404(Machine.objects.select_related("model", "current_owner"), pk=machine_pk)
     kind = request.GET.get("kind", "")

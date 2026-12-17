@@ -1,0 +1,3 @@
+{% for item in links %}
+  <a{% if not compact and item.view == "core:home" %} class="directory"{% endif %} href="{% url item.view %}"{% if item.current %} aria-current="{{ item.current }}"{% endif %}>{% include "core/_icon.html" with icon=item.icon %}{% if compact %}{{ item.short }}{% else %}{{ item.label }}{% endif %}</a>
+{% endfor %}

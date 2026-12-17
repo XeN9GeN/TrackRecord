@@ -5,6 +5,9 @@ from django.contrib.auth.models import Group, Permission
 ENGINEER = "Engineer"
 ADMINISTRATOR = "Administrator"
 
+READ_ACTIVITY = ("core.view_machine", "core.view_logentry", "core.view_equipment", "core.view_contactperson")
+CREATE_ENTRY = ("core.view_machine", "core.view_logentry", "core.add_logentry")
+
 REFERENCE_MODELS = ["counterparty", "contactperson", "machinemodel", "machine", "equipmenttype", "equipment"]
 LOG_MODELS = ["logentry", "logentryrevision"]
 

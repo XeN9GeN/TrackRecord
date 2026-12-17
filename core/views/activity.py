@@ -8,9 +8,8 @@ from django.views.decorators.http import require_POST
 
 from ..forms.activity import ActivityFilter, IssueFilter, MachinePicker
 from ..models import IssueStatus, LogEntry, Machine, MachineStatus
+from ..roles import CREATE_ENTRY, READ_ACTIVITY
 from .directory import filter_last_contact, list_context
-
-READ = ("core.view_machine", "core.view_logentry", "core.view_equipment", "core.view_contactperson")
 
 
 def _entries():
@@ -20,7 +19,7 @@ def _entries():
 
 
 @login_required
-@permission_required(READ, raise_exception=True)
+@permission_required(READ_ACTIVITY, raise_exception=True)
 def overview(request):
     today = timezone.localdate()
     entries = _entries()
@@ -43,7 +42,7 @@ def overview(request):
 
 
 @login_required
-@permission_required(READ, raise_exception=True)
+@permission_required(READ_ACTIVITY, raise_exception=True)
 def activity(request, issues=False):
     entries = _entries()
     today = timezone.localdate()
@@ -77,7 +76,7 @@ def activity(request, issues=False):
 
 
 @login_required
-@permission_required(READ, raise_exception=True)
+@permission_required(READ_ACTIVITY, raise_exception=True)
 @require_POST
 def favorite(request, pk):
     machine = get_object_or_404(Machine, pk=pk)
@@ -89,7 +88,7 @@ def favorite(request, pk):
 
 
 @login_required
-@permission_required(("core.view_machine", "core.view_logentry", "core.add_logentry"), raise_exception=True)
+@permission_required(CREATE_ENTRY, raise_exception=True)
 def choose_machine(request):
     form = MachinePicker(request.GET or None)
     if form.is_valid():
