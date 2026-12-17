@@ -187,3 +187,22 @@ media directory contains the expected files:
 ```bash
 docker compose exec web python manage.py check_attachments
 ```
+
+## Static asset releases
+
+With `DEBUG=False`, the entrypoint runs `collectstatic` before Gunicorn starts.
+Django uses `staticfiles.json` in `STATIC_ROOT` to resolve template paths to
+content-hashed URLs. Keep this directory on the shared persistent volume.
+User attachments use a separate storage backend and are never served here.
+
+Apply the nested cache rule from the matching nginx example, check with
+`nginx -t` and reload nginx. Only names with a 12-digit hexadecimal hash
+get a one-year lifetime. Check a CSS URL from the login page for HTTP 200
+and `Cache-Control: max-age=31536000`. Unversioned URLs should revalidate.
+
+Do not clear the live directory during upgrades. Existing tabs and rollback
+releases may still request older assets. For periodic cleanup, build the
+current release in a fresh directory, retain the hashed files referenced by
+manifests for the supported rollback window, and switch nginx and the
+application together during maintenance. Retire the old volume only after
+verifying the new release and expiring the rollback window.

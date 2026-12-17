@@ -1,14 +1,11 @@
 {% load static %}
-{# Bump this revision on stylesheet changes so cached styles match the templates. #}
-{% with css_version="20261217-2" %}
-  <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v={{ css_version }}">
-  <link rel="stylesheet" href="{% static 'css/base.css' %}?v={{ css_version }}">
-  <link rel="stylesheet" href="{% static 'css/layout/workspace.css' %}?v={{ css_version }}">
-  <link rel="stylesheet" href="{% static 'css/layout/navigation.css' %}?v={{ css_version }}">
-  <link rel="stylesheet" href="{% static 'css/components/controls.css' %}?v={{ css_version }}">
-  <link rel="stylesheet" href="{% static 'css/components/tables.css' %}?v={{ css_version }}">
-  <link rel="stylesheet" href="{% static 'css/components/forms.css' %}?v={{ css_version }}">
-  <link rel="stylesheet" href="{% static 'css/components/filters.css' %}?v={{ css_version }}">
-  <link rel="stylesheet" href="{% static 'css/components/history.css' %}?v={{ css_version }}">
-  <link rel="stylesheet" href="{% static 'css/pages/overview.css' %}?v={{ css_version }}">
-{% endwith %}
+<link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+<link rel="stylesheet" href="{% static 'css/base.css' %}">
+<link rel="stylesheet" href="{% static 'css/layout/workspace.css' %}">
+<link rel="stylesheet" href="{% static 'css/layout/navigation.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/controls.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/tables.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/forms.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/filters.css' %}">
+<link rel="stylesheet" href="{% static 'css/components/history.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/overview.css' %}">

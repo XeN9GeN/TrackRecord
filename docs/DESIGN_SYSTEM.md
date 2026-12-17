@@ -19,7 +19,7 @@ All paths below are relative to [static/css](../static/css/).
 
 Keep responsive rules with their components. When a component extends a
 layout class such as `.card`, check both sides of the layout breakpoint.
-Use the shared `css_version` in the stylesheet list for cache invalidation.
+Use Django’s `static` tag for all asset URLs. Production builds add content hashes.
 No build step is required.
 
 ## Choosing values
@@ -81,5 +81,5 @@ items and their child routes in [navigation.py](../core/templatetags/navigation.
 Change shared values in the token file. When adding a role, reference it
 from the consuming component and check its default, hover, focus and error
 states where applicable. Check the login, overview, directory, detail and
-entry pages at phone, tablet and desktop widths. Update the stylesheet
-revisions in `base.html` when changing the files.
+entry pages at phone, tablet and desktop widths. See [deployment](DEPLOY.md)
+for production cache behavior.
