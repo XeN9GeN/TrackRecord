@@ -25,3 +25,17 @@ Use the existing model fixtures before requesting `page` (anonymous) or
 before Playwright starts its event loop. Exercise the app through the browser
 after that. Override `viewport` with a (width, height) pair to enable mobile
 and touch emulation through 1024px.
+
+## Visual checks
+
+The reference images in `core/tests/browser/baselines/` show the login page
+and an empty synthetic workspace at 390 and 1280 pixels. Use Linux with
+DejaVu Sans installed. The comparison fixes the font, hides the caret and
+disables animations. It fails if over 1% of viewport pixels differ by more
+than 48 levels in any RGB channel. Smaller changes may pass. Inspect
+`actual.png` and `diff.png` alongside the trace when the threshold is exceeded.
+
+After an intentional change, inspect the new appearance, then run
+`UPDATE_VISUALS=1 .venv/bin/pytest -m browser -k visual` locally. Review the
+four PNGs before committing. CI never updates references. Keep diagnostics
+under the ignored `output/` directory, separate from the test fixtures.
