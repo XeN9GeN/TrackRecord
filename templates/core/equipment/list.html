@@ -12,7 +12,7 @@
 </div>
 
 {% url 'core:equipment_list' as reset_url %}
-{% include "core/_list_filters.html" %}
+{% include "core/components/_list_filters.html" %}
 
 <section class="card table-scroll">
   <table class="records">
@@ -44,5 +44,5 @@
     </tbody>
   </table>
 </section>
-{% include "core/_list_pagination.html" %}
+{% include "core/components/_list_pagination.html" %}
 {% endblock %}

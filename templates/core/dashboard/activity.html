@@ -4,7 +4,7 @@
 {% block content %}
 <h1>{% if issues %}{% translate "Open issues" %}{% else %}{% translate "Event feed" %}{% endif %}</h1>
 {% if issues %}{% url 'core:issues' as reset_url %}{% else %}{% url 'core:feed' as reset_url %}{% endif %}
-{% include "core/_list_filters.html" %}
-<section class="card">{% include "core/_activity.html" %}</section>
-{% include "core/_list_pagination.html" %}
+{% include "core/components/_list_filters.html" %}
+<section class="card">{% include "core/dashboard/_activity.html" %}</section>
+{% include "core/components/_list_pagination.html" %}
 {% endblock %}

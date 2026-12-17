@@ -5,7 +5,7 @@
 <section class="card narrow">
   <h1>{% translate "New entry" %}</h1>
   <form method="get" class="form">
-    {% include "core/_filter_field.html" with field=form.machine %}
+    {% include "core/components/_filter_field.html" with field=form.machine %}
     <button class="button primary">{% translate "Choose event type" %}</button>
   </form>
   {{ form.media }}

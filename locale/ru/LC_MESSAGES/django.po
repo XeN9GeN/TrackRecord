@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TrackRecord\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 22:17+0700\n"
+"POT-Creation-Date: 2026-12-17 22:18+0700\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -17,7 +17,7 @@ msgstr ""
 msgid "TrackRecord administration"
 msgstr "Администрирование TrackRecord"
 
-#: core/admin.py:141 core/admin.py:146 templates/core/log_entry_detail.html:22
+#: core/admin.py:141 core/admin.py:146 templates/core/journal/detail.html:22
 msgid "Previous versions"
 msgstr "Предыдущие версии"
 
@@ -60,15 +60,16 @@ msgid "Could not prepare a preview for “%(name)s”."
 msgstr "Не удалось создать миниатюру для файла «%(name)s»."
 
 #: core/forms/activity.py:12 core/forms/directory.py:176
-#: core/forms/directory.py:186 templates/core/_machine_table.html:6
-#: templates/core/_machine_table.html:19
-#: templates/core/equipment_detail.html:36
-#: templates/core/equipment_list.html:26 templates/core/equipment_list.html:38
-#: templates/core/machine_detail.html:23 templates/core/machine_detail.html:105
+#: core/forms/directory.py:186 templates/core/equipment/detail.html:36
+#: templates/core/equipment/list.html:26 templates/core/equipment/list.html:38
+#: templates/core/machines/_machine_table.html:6
+#: templates/core/machines/_machine_table.html:19
+#: templates/core/machines/detail.html:23
+#: templates/core/machines/detail.html:105
 msgid "Machine"
 msgstr "Машина"
 
-#: core/forms/activity.py:23 templates/core/_history.html:5
+#: core/forms/activity.py:23 templates/core/journal/_history.html:5
 msgid "Kind"
 msgstr "Тип события"
 
@@ -99,12 +100,12 @@ msgid "Sort by"
 msgstr "Сортировать по"
 
 #: core/forms/activity.py:33 core/forms/activity.py:54
-#: templates/core/log_entry_detail.html:15
+#: templates/core/journal/detail.html:15
 msgid "Recorded at"
 msgstr "Записано"
 
 #: core/forms/activity.py:33 core/forms/activity.py:54
-#: core/forms/log_entries.py:56 templates/core/_activity.html:21
+#: core/forms/log_entries.py:56 templates/core/dashboard/_activity.html:21
 msgid "Event date"
 msgstr "Дата события"
 
@@ -172,23 +173,23 @@ msgid "Show options"
 msgstr "Показать варианты"
 
 #: core/forms/directory.py:52 core/forms/directory.py:111
-#: core/forms/directory.py:151 templates/core/_machine_table.html:9
-#: templates/core/_machine_table.html:22
-#: templates/core/counterparty_detail.html:19
-#: templates/core/counterparty_list.html:23
-#: templates/core/counterparty_list.html:35
-#: templates/core/equipment_detail.html:38
-#: templates/core/machine_detail.html:85
+#: core/forms/directory.py:151 templates/core/counterparties/detail.html:19
+#: templates/core/counterparties/list.html:23
+#: templates/core/counterparties/list.html:35
+#: templates/core/equipment/detail.html:38
+#: templates/core/machines/_machine_table.html:9
+#: templates/core/machines/_machine_table.html:22
+#: templates/core/machines/detail.html:85
 msgid "Region"
 msgstr "Регион"
 
 #: core/forms/directory.py:54 core/forms/directory.py:86
 #: core/forms/directory.py:112 core/forms/directory.py:133
-#: core/forms/directory.py:152 templates/core/_machine_table.html:13
-#: templates/core/_machine_table.html:26
-#: templates/core/counterparty_list.html:26
-#: templates/core/counterparty_list.html:38
-#: templates/core/machine_detail.html:110
+#: core/forms/directory.py:152 templates/core/counterparties/list.html:26
+#: templates/core/counterparties/list.html:38
+#: templates/core/machines/_machine_table.html:13
+#: templates/core/machines/_machine_table.html:26
+#: templates/core/machines/detail.html:110
 msgid "Last contact"
 msgstr "Последний контакт"
 
@@ -201,7 +202,8 @@ msgid "Never contacted"
 msgstr "Контактов ещё не было"
 
 #: core/forms/directory.py:55 core/tests/test_list_filters.py:224
-#: templates/core/overview.html:10 templates/core/overview.html:22
+#: templates/core/dashboard/overview.html:10
+#: templates/core/dashboard/overview.html:22
 msgid "No contact in 90 days"
 msgstr "Не связывались 90 дней и более"
 
@@ -226,10 +228,11 @@ msgid "Condition and equipment"
 msgstr "Замечания и оборудование"
 
 #: core/forms/directory.py:90 core/forms/directory.py:137
-#: templates/core/_machine_table.html:11 templates/core/_machine_table.html:24
-#: templates/core/counterparty_detail.html:20
-#: templates/core/counterparty_list.html:27
-#: templates/core/counterparty_list.html:39
+#: templates/core/counterparties/detail.html:20
+#: templates/core/counterparties/list.html:27
+#: templates/core/counterparties/list.html:39
+#: templates/core/machines/_machine_table.html:11
+#: templates/core/machines/_machine_table.html:24
 msgid "Status"
 msgstr "Статус"
 
@@ -237,7 +240,7 @@ msgstr "Статус"
 msgid "All statuses"
 msgstr "Все статусы"
 
-#: core/forms/directory.py:93 templates/core/machine_detail.html:107
+#: core/forms/directory.py:93 templates/core/machines/detail.html:107
 msgid "Model"
 msgstr "Модель"
 
@@ -247,18 +250,22 @@ msgstr "Все модели"
 
 #: core/forms/directory.py:95 core/forms/directory.py:111
 #: core/forms/directory.py:179 core/forms/directory.py:186
-#: templates/core/_machine_table.html:8 templates/core/_machine_table.html:21
-#: templates/core/equipment_detail.html:37
-#: templates/core/equipment_list.html:27 templates/core/equipment_list.html:39
-#: templates/core/machine_detail.html:22 templates/core/machine_detail.html:81
+#: templates/core/equipment/detail.html:37
+#: templates/core/equipment/list.html:27 templates/core/equipment/list.html:39
+#: templates/core/machines/_machine_table.html:8
+#: templates/core/machines/_machine_table.html:21
+#: templates/core/machines/detail.html:22
+#: templates/core/machines/detail.html:81
 msgid "Owner"
 msgstr "Владелец"
 
 #: core/forms/directory.py:97 core/forms/directory.py:112
-#: core/templatetags/navigation.py:33 templates/core/_machine_table.html:12
-#: templates/core/_machine_table.html:25 templates/core/activity.html:3
-#: templates/core/activity.html:5 templates/core/machine_detail.html:29
-#: templates/core/overview.html:8
+#: core/templatetags/navigation.py:33 templates/core/dashboard/activity.html:3
+#: templates/core/dashboard/activity.html:5
+#: templates/core/dashboard/overview.html:8
+#: templates/core/machines/_machine_table.html:12
+#: templates/core/machines/_machine_table.html:25
+#: templates/core/machines/detail.html:29
 msgid "Open issues"
 msgstr "Открытые замечания"
 
@@ -275,7 +282,7 @@ msgstr "С открытыми замечаниями"
 msgid "Without open issues"
 msgstr "Без открытых замечаний"
 
-#: core/forms/directory.py:101 templates/core/machine_detail.html:39
+#: core/forms/directory.py:101 templates/core/machines/detail.html:39
 msgid "Installed equipment"
 msgstr "Установленное оборудование"
 
@@ -300,7 +307,7 @@ msgstr "Все типы"
 msgid "Model / factory number"
 msgstr "Модель / заводской номер"
 
-#: core/forms/directory.py:110 templates/core/machine_detail.html:109
+#: core/forms/directory.py:110 templates/core/machines/detail.html:109
 msgid "Factory number"
 msgstr "Заводской номер"
 
@@ -312,26 +319,27 @@ msgstr "Номер, модель, владелец, регион или сери
 msgid "All owners"
 msgstr "Все владельцы"
 
-#: core/forms/directory.py:124 templates/core/overview.html:21
+#: core/forms/directory.py:124 templates/core/dashboard/overview.html:21
 msgid "Owner not recorded"
 msgstr "Владелец не указан"
 
-#: core/forms/directory.py:138 templates/core/counterparty_detail.html:20
-#: templates/core/counterparty_list.html:39
+#: core/forms/directory.py:138 templates/core/counterparties/detail.html:20
+#: templates/core/counterparties/list.html:39
 msgid "Active"
 msgstr "Активен"
 
 #: core/forms/directory.py:138 core/tests/test_views.py:137
-#: core/tests/test_views.py:139 templates/core/counterparty_detail.html:20
-#: templates/core/counterparty_list.html:39
+#: core/tests/test_views.py:139 templates/core/counterparties/detail.html:20
+#: templates/core/counterparties/list.html:39
 msgid "Inactive"
 msgstr "Неактивен"
 
 #: core/forms/directory.py:141 core/templatetags/navigation.py:29
-#: templates/core/counterparty_detail.html:30
-#: templates/core/counterparty_list.html:24
-#: templates/core/counterparty_list.html:36 templates/core/machine_list.html:4
-#: templates/core/machine_list.html:8 templates/core/overview.html:7
+#: templates/core/counterparties/detail.html:30
+#: templates/core/counterparties/list.html:24
+#: templates/core/counterparties/list.html:36
+#: templates/core/dashboard/overview.html:7 templates/core/machines/list.html:4
+#: templates/core/machines/list.html:8
 msgid "Machines"
 msgstr "Машины"
 
@@ -347,8 +355,8 @@ msgstr "С машинами"
 msgid "Without machines"
 msgstr "Без машин"
 
-#: core/forms/directory.py:145 templates/core/counterparty_list.html:25
-#: templates/core/counterparty_list.html:37
+#: core/forms/directory.py:145 templates/core/counterparties/list.html:25
+#: templates/core/counterparties/list.html:37
 msgid "Active contacts"
 msgstr "Действующие контакты"
 
@@ -364,10 +372,10 @@ msgstr "Без действующих контактов"
 msgid "Name"
 msgstr "Название"
 
-#: core/forms/directory.py:151 templates/core/counterparty_detail.html:18
-#: templates/core/counterparty_list.html:22
-#: templates/core/counterparty_list.html:34
-#: templates/core/machine_detail.html:86
+#: core/forms/directory.py:151 templates/core/counterparties/detail.html:18
+#: templates/core/counterparties/list.html:22
+#: templates/core/counterparties/list.html:34
+#: templates/core/machines/detail.html:86
 msgid "INN"
 msgstr "ИНН"
 
@@ -384,7 +392,7 @@ msgid "Name, INN, region, contact or machine"
 msgstr "Название, ИНН, регион, контакт или машина"
 
 #: core/forms/directory.py:173 core/forms/directory.py:185
-#: templates/core/equipment_list.html:25 templates/core/equipment_list.html:37
+#: templates/core/equipment/list.html:25 templates/core/equipment/list.html:37
 msgid "Equipment state"
 msgstr "Состояние оборудования"
 
@@ -392,15 +400,17 @@ msgstr "Состояние оборудования"
 msgid "All states"
 msgstr "Все состояния"
 
-#: core/forms/directory.py:184 templates/core/equipment_detail.html:26
-#: templates/core/equipment_list.html:22 templates/core/equipment_list.html:34
-#: templates/core/machine_detail.html:45 templates/core/machine_detail.html:55
+#: core/forms/directory.py:184 templates/core/equipment/detail.html:26
+#: templates/core/equipment/list.html:22 templates/core/equipment/list.html:34
+#: templates/core/machines/detail.html:45
+#: templates/core/machines/detail.html:55
 msgid "Serial number"
 msgstr "Серийный номер"
 
-#: core/forms/directory.py:184 templates/core/equipment_detail.html:27
-#: templates/core/equipment_list.html:23 templates/core/equipment_list.html:35
-#: templates/core/machine_detail.html:46 templates/core/machine_detail.html:56
+#: core/forms/directory.py:184 templates/core/equipment/detail.html:27
+#: templates/core/equipment/list.html:23 templates/core/equipment/list.html:35
+#: templates/core/machines/detail.html:46
+#: templates/core/machines/detail.html:56
 msgid "Year"
 msgstr "Год"
 
@@ -466,7 +476,7 @@ msgstr ""
 "\n"
 "**Куда передано оборудование:** "
 
-#: core/forms/log_entries.py:40 templates/core/_entry.html:41
+#: core/forms/log_entries.py:40 templates/core/journal/_entry.html:41
 msgid "Attachments"
 msgstr "Вложения"
 
@@ -486,7 +496,7 @@ msgid "Title"
 msgstr "Заголовок"
 
 #: core/forms/log_entries.py:62 core/forms/log_entries.py:135
-#: templates/core/_entry.html:32
+#: templates/core/journal/_entry.html:32
 msgid "Description"
 msgstr "Описание"
 
@@ -500,8 +510,8 @@ msgstr "Кто сообщил"
 
 #: core/forms/log_entries.py:96 core/forms/log_entries.py:108
 #: core/forms/log_entries.py:110 core/templatetags/navigation.py:40
-#: templates/core/equipment_detail.html:7 templates/core/equipment_list.html:4
-#: templates/core/equipment_list.html:8
+#: templates/core/equipment/detail.html:7 templates/core/equipment/list.html:4
+#: templates/core/equipment/list.html:8
 msgid "Equipment"
 msgstr "Оборудование"
 
@@ -513,11 +523,11 @@ msgstr "Оставьте пустым, чтобы сохранить текущ�
 msgid "New software version"
 msgstr "Новая версия ПО"
 
-#: core/forms/log_entries.py:114 templates/core/_entry.html:19
+#: core/forms/log_entries.py:114 templates/core/journal/_entry.html:19
 msgid "New owner"
 msgstr "Новый владелец"
 
-#: core/forms/log_entries.py:119 templates/core/_entry.html:20
+#: core/forms/log_entries.py:119 templates/core/journal/_entry.html:20
 msgid "New status"
 msgstr "Новый статус"
 
@@ -605,8 +615,8 @@ msgstr "Установка оборудования"
 msgid "Equipment removal"
 msgstr "Снятие оборудования"
 
-#: core/models.py:53 templates/core/equipment_write_off.html:4
-#: templates/core/equipment_write_off.html:10
+#: core/models.py:53 templates/core/equipment/write_off.html:4
+#: templates/core/equipment/write_off.html:10
 msgid "Equipment write-off"
 msgstr "Списание оборудования"
 
@@ -982,13 +992,14 @@ msgstr "Слишком длинный текст."
 msgid "%(equipment)s is not installed on this machine."
 msgstr "%(equipment)s не установлено на этой машине."
 
-#: core/templatetags/navigation.py:31 templates/core/overview.html:3
-#: templates/core/overview.html:5
+#: core/templatetags/navigation.py:31 templates/core/dashboard/overview.html:3
+#: templates/core/dashboard/overview.html:5
 msgid "Overview"
 msgstr "Обзор"
 
-#: core/templatetags/navigation.py:32 templates/core/activity.html:3
-#: templates/core/activity.html:5 templates/core/overview.html:14
+#: core/templatetags/navigation.py:32 templates/core/dashboard/activity.html:3
+#: templates/core/dashboard/activity.html:5
+#: templates/core/dashboard/overview.html:14
 msgid "Event feed"
 msgstr "Лента событий"
 
@@ -1000,42 +1011,44 @@ msgstr "Лента"
 msgid "Issues"
 msgstr "Замечания"
 
-#: core/templatetags/navigation.py:38 templates/core/counterparty_detail.html:7
-#: templates/core/counterparty_list.html:4
-#: templates/core/counterparty_list.html:8
+#: core/templatetags/navigation.py:38
+#: templates/core/counterparties/detail.html:7
+#: templates/core/counterparties/list.html:4
+#: templates/core/counterparties/list.html:8
 msgid "Counterparties"
 msgstr "Контрагенты"
 
-#: core/tests/test_equipment_views.py:83 templates/core/equipment_list.html:42
+#: core/tests/test_equipment_views.py:83 templates/core/equipment/list.html:42
 msgid "No equipment found."
 msgstr "Оборудование не найдено."
 
 #: core/tests/test_equipment_views.py:142
 #: core/tests/test_equipment_views.py:184
 #: core/tests/test_equipment_views.py:197
-#: templates/core/equipment_detail.html:41
+#: templates/core/equipment/detail.html:41
 msgid "Not installed on a machine."
 msgstr "Не установлено на машине."
 
-#: core/tests/test_equipment_views.py:196 templates/core/_history.html:24
+#: core/tests/test_equipment_views.py:196
+#: templates/core/journal/_history.html:24
 msgid "No entries yet."
 msgstr "Записей пока нет."
 
 #: core/tests/test_equipment_views.py:263
-#: templates/core/equipment_detail.html:12
-#: templates/core/equipment_write_off.html:13
+#: templates/core/equipment/detail.html:12
+#: templates/core/equipment/write_off.html:13
 msgid "Write off equipment"
 msgstr "Списать оборудование"
 
-#: core/tests/test_views.py:55 templates/core/counterparty_list.html:42
+#: core/tests/test_views.py:55 templates/core/counterparties/list.html:42
 msgid "No counterparties found."
 msgstr "Контрагенты не найдены."
 
-#: core/tests/test_views.py:140 templates/core/_machine_table.html:29
+#: core/tests/test_views.py:140 templates/core/machines/_machine_table.html:29
 msgid "No machines found."
 msgstr "Машины не найдены."
 
-#: core/tests/test_views.py:141 templates/core/counterparty_detail.html:45
+#: core/tests/test_views.py:141 templates/core/counterparties/detail.html:45
 msgid "No active contacts."
 msgstr "Нет действующих контактных лиц."
 
@@ -1047,220 +1060,251 @@ msgstr "Запись добавлена."
 msgid "Entry updated."
 msgstr "Запись обновлена."
 
-#: templates/base.html:25
+#: templates/base.html:13
 msgid "Menu"
 msgstr "Меню"
 
-#: templates/base.html:37 templates/core/choose_machine.html:3
-#: templates/core/choose_machine.html:6 templates/core/log_entry_kind.html:4
-#: templates/core/log_entry_kind.html:9 templates/core/machine_detail.html:72
+#: templates/base.html:25 templates/core/journal/choose_machine.html:3
+#: templates/core/journal/choose_machine.html:6
+#: templates/core/journal/kind.html:4 templates/core/journal/kind.html:9
+#: templates/core/machines/detail.html:72
 msgid "New entry"
 msgstr "Новая запись"
 
-#: templates/base.html:43
+#: templates/base.html:31
 msgid "Administration"
 msgstr "Администрирование"
 
-#: templates/base.html:47
+#: templates/base.html:35
 msgid "Log out"
 msgstr "Выйти"
 
-#: templates/base.html:63
+#: templates/base.html:51
 msgid "Quick navigation"
 msgstr "Быстрые переходы"
 
-#: templates/core/_activity.html:7
-#, python-format
-msgid "Days open: %(days)s"
-msgstr "Дней открыто: %(days)s"
-
-#: templates/core/_activity.html:24
-msgid "Record maintenance"
-msgstr "Записать работы"
-
-#: templates/core/_activity.html:29 templates/core/_form.html:18
-msgid "No open issues found."
-msgstr "Открытых замечаний не найдено."
-
-#: templates/core/_activity.html:29
-msgid "No events found."
-msgstr "События не найдены."
-
-#: templates/core/_entry.html:13
-msgid "reported by"
-msgstr "сообщил(а)"
-
-#: templates/core/_entry.html:14
-msgid "edited"
-msgstr "изменено"
-
-#: templates/core/_entry.html:18
-msgid "software"
-msgstr "ПО"
-
-#: templates/core/_entry.html:22
-msgid "Resolved"
-msgstr "Устранено"
-
-#: templates/core/_entry.html:27
-msgid "Resolved by"
-msgstr "Устранено записью"
-
-#: templates/core/_form.html:6
+#: templates/core/components/_form.html:6
 msgid "Check the highlighted fields before saving."
 msgstr "Проверьте данные перед сохранением."
 
-#: templates/core/_form.html:11
+#: templates/core/components/_form.html:11
 msgid "Select the attachments again before saving."
 msgstr "Перед сохранением выберите файлы заново."
 
-#: templates/core/_form.html:32
+#: templates/core/components/_form.html:18
+#: templates/core/dashboard/_activity.html:29
+msgid "No open issues found."
+msgstr "Открытых замечаний не найдено."
+
+#: templates/core/components/_form.html:32
 msgid "Cancel"
 msgstr "Отмена"
 
-#: templates/core/_history.html:9 templates/core/_history.html:13
-msgid "All"
-msgstr "Все"
-
-#: templates/core/_history.html:28 templates/core/_list_pagination.html:3
-msgid "Pagination"
-msgstr "Страницы"
-
-#: templates/core/_history.html:29
-msgid "Newer"
-msgstr "Новые"
-
-#: templates/core/_history.html:31
-msgid "Older"
-msgstr "Старые"
-
-#: templates/core/_list_filters.html:16
+#: templates/core/components/_list_filters.html:16
 msgid "Filters and sorting"
 msgstr "Фильтры и сортировка"
 
-#: templates/core/_list_filters.html:27
+#: templates/core/components/_list_filters.html:27
 msgid "More filters"
 msgstr "Дополнительные фильтры"
 
-#: templates/core/_list_filters.html:54
+#: templates/core/components/_list_filters.html:54
 msgid "Applied filters"
 msgstr "Применённые фильтры"
 
-#: templates/core/_list_filters.html:56
+#: templates/core/components/_list_filters.html:56
 #, python-format
 msgid "Remove filter: %(label)s: %(value)s"
 msgstr "Убрать фильтр: %(label)s: %(value)s"
 
-#: templates/core/_list_filters.html:60
+#: templates/core/components/_list_filters.html:60
 msgid "Reset filters"
 msgstr "Сбросить фильтры"
 
-#: templates/core/_list_filters.html:67
+#: templates/core/components/_list_filters.html:67
 #, python-format
 msgid "Found: %(count)s"
 msgstr "Найдено: %(count)s"
 
-#: templates/core/_list_filters.html:68
+#: templates/core/components/_list_filters.html:68
 #, python-format
 msgid "Showing %(start)s–%(end)s"
 msgstr "Показаны %(start)s–%(end)s"
 
-#: templates/core/_list_filters.html:70
+#: templates/core/components/_list_filters.html:70
 msgid "Apply"
 msgstr "Применить"
 
-#: templates/core/_list_pagination.html:5
+#: templates/core/components/_list_pagination.html:3
+#: templates/core/journal/_history.html:28
+msgid "Pagination"
+msgstr "Страницы"
+
+#: templates/core/components/_list_pagination.html:5
 msgid "First"
 msgstr "Первая"
 
-#: templates/core/_list_pagination.html:6
+#: templates/core/components/_list_pagination.html:6
 msgid "Previous"
 msgstr "Предыдущая"
 
-#: templates/core/_list_pagination.html:10
+#: templates/core/components/_list_pagination.html:10
 msgid "Next"
 msgstr "Следующая"
 
-#: templates/core/_list_pagination.html:11
+#: templates/core/components/_list_pagination.html:11
 msgid "Last"
 msgstr "Последняя"
 
-#: templates/core/choose_machine.html:9
-msgid "Choose event type"
-msgstr "Выбрать тип события"
-
-#: templates/core/counterparty_detail.html:11
+#: templates/core/counterparties/detail.html:11
 msgid "Edit counterparty"
 msgstr "Изменить контрагента"
 
-#: templates/core/counterparty_detail.html:16
+#: templates/core/counterparties/detail.html:16
 msgid "Details"
 msgstr "Реквизиты"
 
-#: templates/core/counterparty_detail.html:23
+#: templates/core/counterparties/detail.html:23
 msgid "Notes"
 msgstr "Примечания"
 
-#: templates/core/counterparty_detail.html:35
-#: templates/core/machine_detail.html:89
+#: templates/core/counterparties/detail.html:35
+#: templates/core/machines/detail.html:89
 msgid "Contacts"
 msgstr "Контакты"
 
-#: templates/core/counterparty_list.html:10
+#: templates/core/counterparties/list.html:10
 msgid "Add counterparty"
 msgstr "Добавить контрагента"
 
-#: templates/core/counterparty_list.html:21
-#: templates/core/counterparty_list.html:33
-#: templates/core/machine_detail.html:84
+#: templates/core/counterparties/list.html:21
+#: templates/core/counterparties/list.html:33
+#: templates/core/machines/detail.html:84
 msgid "Counterparty"
 msgstr "Контрагент"
 
-#: templates/core/equipment_detail.html:19
+#: templates/core/dashboard/_activity.html:7
+#, python-format
+msgid "Days open: %(days)s"
+msgstr "Дней открыто: %(days)s"
+
+#: templates/core/dashboard/_activity.html:24
+msgid "Record maintenance"
+msgstr "Записать работы"
+
+#: templates/core/dashboard/_activity.html:29
+msgid "No events found."
+msgstr "События не найдены."
+
+#: templates/core/dashboard/overview.html:9
+msgid "Under repair"
+msgstr "В ремонте"
+
+#: templates/core/dashboard/overview.html:14
+msgid "Recent entries"
+msgstr "Последние записи"
+
+#: templates/core/dashboard/overview.html:19
+msgid "Needs attention"
+msgstr "Требуют внимания"
+
+#: templates/core/dashboard/overview.html:20
+msgid "Issues open over 30 days"
+msgstr "Замечания старше 30 дней"
+
+#: templates/core/dashboard/overview.html:25
+msgid "Favorite machines"
+msgstr "Избранные машины"
+
+#: templates/core/dashboard/overview.html:27
+msgid "Add favorites from a machine page."
+msgstr "Добавьте машину в избранное из её карточки."
+
+#: templates/core/dashboard/overview.html:31
+msgid "Recently viewed"
+msgstr "Недавно просмотренные"
+
+#: templates/core/equipment/detail.html:19
 msgid "Equipment details"
 msgstr "Сведения об оборудовании"
 
-#: templates/core/equipment_detail.html:21
+#: templates/core/equipment/detail.html:21
 msgid "Edit equipment"
 msgstr "Изменить оборудование"
 
-#: templates/core/equipment_detail.html:25
-#: templates/core/equipment_list.html:21 templates/core/equipment_list.html:33
-#: templates/core/machine_detail.html:44 templates/core/machine_detail.html:54
+#: templates/core/equipment/detail.html:25
+#: templates/core/equipment/list.html:21 templates/core/equipment/list.html:33
+#: templates/core/machines/detail.html:44
+#: templates/core/machines/detail.html:54
 msgid "Type"
 msgstr "Тип"
 
-#: templates/core/equipment_detail.html:28
-#: templates/core/equipment_list.html:24 templates/core/equipment_list.html:36
-#: templates/core/machine_detail.html:47 templates/core/machine_detail.html:57
+#: templates/core/equipment/detail.html:28
+#: templates/core/equipment/list.html:24 templates/core/equipment/list.html:36
+#: templates/core/machines/detail.html:47
+#: templates/core/machines/detail.html:57
 msgid "Software"
 msgstr "ПО"
 
-#: templates/core/equipment_detail.html:33
+#: templates/core/equipment/detail.html:33
 msgid "Location"
 msgstr "Размещение"
 
-#: templates/core/equipment_detail.html:48
-#: templates/core/machine_detail.html:21 templates/core/machine_detail.html:70
+#: templates/core/equipment/detail.html:48
+#: templates/core/machines/detail.html:21
+#: templates/core/machines/detail.html:70
 msgid "History"
 msgstr "История"
 
-#: templates/core/equipment_list.html:10
+#: templates/core/equipment/list.html:10
 msgid "Add equipment"
 msgstr "Добавить оборудование"
 
-#: templates/core/equipment_write_off.html:12
+#: templates/core/equipment/write_off.html:12
 msgid ""
 "The equipment will be written off. A new log entry will record the reason."
 msgstr ""
 "Оборудование будет списано. Причина будет сохранена в новой записи журнала."
 
-#: templates/core/log_entry_amend.html:4 templates/core/log_entry_amend.html:10
-#: templates/core/log_entry_detail.html:11
+#: templates/core/journal/_entry.html:13
+msgid "reported by"
+msgstr "сообщил(а)"
+
+#: templates/core/journal/_entry.html:14
+msgid "edited"
+msgstr "изменено"
+
+#: templates/core/journal/_entry.html:18
+msgid "software"
+msgstr "ПО"
+
+#: templates/core/journal/_entry.html:22
+msgid "Resolved"
+msgstr "Устранено"
+
+#: templates/core/journal/_entry.html:27
+msgid "Resolved by"
+msgstr "Устранено записью"
+
+#: templates/core/journal/_history.html:9
+#: templates/core/journal/_history.html:13
+msgid "All"
+msgstr "Все"
+
+#: templates/core/journal/_history.html:29
+msgid "Newer"
+msgstr "Новые"
+
+#: templates/core/journal/_history.html:31
+msgid "Older"
+msgstr "Старые"
+
+#: templates/core/journal/amend.html:4 templates/core/journal/amend.html:10
+#: templates/core/journal/detail.html:11
 msgid "Edit entry"
 msgstr "Изменение записи"
 
-#: templates/core/log_entry_amend.html:11
+#: templates/core/journal/amend.html:11
 msgid ""
 "You can edit the title and description and add attachments. Previous text "
 "versions and existing attachments are kept."
@@ -1268,86 +1312,63 @@ msgstr ""
 "Можно изменить заголовок и описание, а также добавить вложения. Предыдущие "
 "версии текста и уже добавленные вложения сохраняются."
 
-#: templates/core/log_entry_amend.html:12
+#: templates/core/journal/amend.html:12
 msgid "Save"
 msgstr "Сохранить"
 
-#: templates/core/log_entry_detail.html:16
+#: templates/core/journal/choose_machine.html:9
+msgid "Choose event type"
+msgstr "Выбрать тип события"
+
+#: templates/core/journal/detail.html:16
 msgid "Owner at the time"
 msgstr "Владелец на момент записи"
 
-#: templates/core/log_entry_detail.html:27
+#: templates/core/journal/detail.html:27
 #, python-format
 msgid "Replaced on %(date)s"
 msgstr "Заменено %(date)s"
 
-#: templates/core/log_entry_form.html:12
+#: templates/core/journal/form.html:12
 msgid "Change kind"
 msgstr "Другой вид записи"
 
-#: templates/core/log_entry_form.html:14
+#: templates/core/journal/form.html:14
 msgid "Save entry"
 msgstr "Сохранить запись"
 
-#: templates/core/log_entry_kind.html:10
+#: templates/core/journal/kind.html:10
 msgid "What happened?"
 msgstr "Что произошло?"
 
-#: templates/core/machine_detail.html:13
+#: templates/core/machines/detail.html:13
 msgid "Remove from favorites"
 msgstr "Убрать из избранного"
 
-#: templates/core/machine_detail.html:13
+#: templates/core/machines/detail.html:13
 msgid "Add to favorites"
 msgstr "Добавить в избранное"
 
-#: templates/core/machine_detail.html:48 templates/core/machine_detail.html:58
+#: templates/core/machines/detail.html:48
+#: templates/core/machines/detail.html:58
 msgid "Installed"
 msgstr "Установлено"
 
-#: templates/core/machine_detail.html:64
+#: templates/core/machines/detail.html:64
 msgid "No equipment installed."
 msgstr "Оборудование не установлено."
 
-#: templates/core/machine_detail.html:100
+#: templates/core/machines/detail.html:100
 msgid "Owner is not recorded yet."
 msgstr "Владелец ещё не записан."
 
-#: templates/core/machine_detail.html:108
+#: templates/core/machines/detail.html:108
 msgid "Manufacturer"
 msgstr "Производитель"
 
-#: templates/core/machine_list.html:10
+#: templates/core/machines/list.html:10
 msgid "Add machine"
 msgstr "Добавить машину"
-
-#: templates/core/overview.html:9
-msgid "Under repair"
-msgstr "В ремонте"
-
-#: templates/core/overview.html:14
-msgid "Recent entries"
-msgstr "Последние записи"
-
-#: templates/core/overview.html:19
-msgid "Needs attention"
-msgstr "Требуют внимания"
-
-#: templates/core/overview.html:20
-msgid "Issues open over 30 days"
-msgstr "Замечания старше 30 дней"
-
-#: templates/core/overview.html:25
-msgid "Favorite machines"
-msgstr "Избранные машины"
-
-#: templates/core/overview.html:27
-msgid "Add favorites from a machine page."
-msgstr "Добавьте машину в избранное из её карточки."
-
-#: templates/core/overview.html:31
-msgid "Recently viewed"
-msgstr "Недавно просмотренные"
 
 #: templates/registration/login.html:4 templates/registration/login.html:8
 #: templates/registration/login.html:19

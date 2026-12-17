@@ -19,7 +19,7 @@
 {% endif %}
 <ul class="feed timeline">
   {% for entry in page %}
-    {% include "core/_entry.html" %}
+    {% include "core/journal/_entry.html" %}
   {% empty %}
     <li class="muted">{% translate "No entries yet." %}</li>
   {% endfor %}

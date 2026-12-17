@@ -17,7 +17,7 @@ def log_entry_create(request, machine_pk):
     machine = get_object_or_404(Machine.objects.select_related("model", "current_owner"), pk=machine_pk)
     kind = request.GET.get("kind", "")
     if kind not in FORM_KINDS:
-        return render(request, "core/log_entry_kind.html", {"machine": machine, "form_kinds": FORM_KINDS})
+        return render(request, "core/journal/kind.html", {"machine": machine, "form_kinds": FORM_KINDS})
     kind = LogKind(kind)
     form = LogEntryForm(
         request.POST if request.method == "POST" else None, request.FILES or None, machine=machine, kind=kind,
@@ -32,7 +32,7 @@ def log_entry_create(request, machine_pk):
         else:
             messages.success(request, _("Entry added."))
             return redirect("core:machine_detail", pk=machine.pk)
-    return render(request, "core/log_entry_form.html", {"machine": machine, "form": form, "kind": kind})
+    return render(request, "core/journal/form.html", {"machine": machine, "form": form, "kind": kind})
 
 
 @login_required
@@ -51,7 +51,7 @@ def log_entry_detail(request, pk):
         "revisions": revisions,
         "can_amend": can_amend(request.user, entry),
     }
-    return render(request, "core/log_entry_detail.html", context)
+    return render(request, "core/journal/detail.html", context)
 
 
 @login_required
@@ -73,4 +73,4 @@ def log_entry_amend(request, pk):
             if changed:
                 messages.success(request, _("Entry updated."))
             return redirect("core:log_entry_detail", pk=entry.pk)
-    return render(request, "core/log_entry_amend.html", {"entry": entry, "form": form})
+    return render(request, "core/journal/amend.html", {"entry": entry, "form": form})

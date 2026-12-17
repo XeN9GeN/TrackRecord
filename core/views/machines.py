@@ -22,7 +22,7 @@ def machine_list(request):
         "issues": ("open_issues", "model__name", "factory_number"),
         "contact": ("last_contact_at", "model__name", "factory_number"),
     }, "machine")
-    return render(request, "core/machine_list.html", context)
+    return render(request, "core/machines/list.html", context)
 
 
 def _machine_queryset(filters):
@@ -102,4 +102,4 @@ def machine_detail(request, pk):
         "selected_kind": kind,
         "selected_kind_label": LogKind(kind).label if kind else "",
     }
-    return render(request, "core/machine_detail.html", context)
+    return render(request, "core/machines/detail.html", context)

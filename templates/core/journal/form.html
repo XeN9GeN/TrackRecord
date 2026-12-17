@@ -11,6 +11,6 @@
     <h1>{{ kind.label }}</h1>
     <a href="?">{% translate "Change kind" %}</a>
   </div>
-  {% include "core/_form.html" with submit_label=_("Save entry") %}
+  {% include "core/components/_form.html" with submit_label=_("Save entry") %}
 </section>
 {% endblock %}

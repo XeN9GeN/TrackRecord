@@ -27,7 +27,7 @@ def overview(request):
     machines = Machine.objects.all()
     recent = request.session.get("recent_machines", [])
     lookup = machines.select_related("model").in_bulk(recent)
-    return render(request, "core/overview.html", {
+    return render(request, "core/dashboard/overview.html", {
         "totals": machines.aggregate(
             machines=Count("pk"), repairs=Count("pk", filter=Q(status=MachineStatus.UNDER_REPAIR)),
             unassigned=Count("pk", filter=Q(current_owner=None)),
@@ -72,7 +72,7 @@ def activity(request, issues=False):
     if issues:
         for entry in context["entries"]:
             entry.days_open = (today - entry.event_date).days
-    return render(request, "core/activity.html", context)
+    return render(request, "core/dashboard/activity.html", context)
 
 
 @login_required
@@ -93,4 +93,4 @@ def choose_machine(request):
     form = MachinePicker(request.GET or None)
     if form.is_valid():
         return redirect("core:log_entry_create", machine_pk=form.cleaned_data["machine"].pk)
-    return render(request, "core/choose_machine.html", {"form": form})
+    return render(request, "core/journal/choose_machine.html", {"form": form})

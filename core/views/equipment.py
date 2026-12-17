@@ -27,7 +27,7 @@ def equipment_list(request):
         "machine": ("current_machine__model__name", "current_machine__factory_number", "serial_number"),
         "owner": ("current_machine__current_owner__name", "type__name", "serial_number"),
     }, "type")
-    return render(request, "core/equipment_list.html", context)
+    return render(request, "core/equipment/list.html", context)
 
 
 def _equipment_queryset(filters):
@@ -74,7 +74,7 @@ def equipment_detail(request, pk):
         "selected_kind_label": LogKind(kind).label if kind else "",
         "can_write_off": equipment.state in (EquipmentState.IN_STOCK, EquipmentState.REMOVED),
     }
-    return render(request, "core/equipment_detail.html", context)
+    return render(request, "core/equipment/detail.html", context)
 
 
 @login_required
@@ -97,4 +97,4 @@ def equipment_write_off(request, pk):
         else:
             messages.success(request, _("Entry added."))
             return redirect("core:equipment_detail", pk=equipment.pk)
-    return render(request, "core/equipment_write_off.html", {"equipment": equipment, "form": form})
+    return render(request, "core/equipment/write_off.html", {"equipment": equipment, "form": form})

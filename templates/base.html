@@ -4,29 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} · TrackRecord</title>
-  {# Bump this revision on stylesheet changes so cached styles match the templates. #}
-  {% with css_version="20261217-2" %}
-    <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v={{ css_version }}">
-    <link rel="stylesheet" href="{% static 'css/base.css' %}?v={{ css_version }}">
-    <link rel="stylesheet" href="{% static 'css/layout/workspace.css' %}?v={{ css_version }}">
-    <link rel="stylesheet" href="{% static 'css/layout/navigation.css' %}?v={{ css_version }}">
-    <link rel="stylesheet" href="{% static 'css/components/controls.css' %}?v={{ css_version }}">
-    <link rel="stylesheet" href="{% static 'css/components/tables.css' %}?v={{ css_version }}">
-    <link rel="stylesheet" href="{% static 'css/components/forms.css' %}?v={{ css_version }}">
-    <link rel="stylesheet" href="{% static 'css/components/filters.css' %}?v={{ css_version }}">
-    <link rel="stylesheet" href="{% static 'css/components/history.css' %}?v={{ css_version }}">
-    <link rel="stylesheet" href="{% static 'css/pages/overview.css' %}?v={{ css_version }}">
-  {% endwith %}
+  {% include "core/layouts/_styles.html" %}
 </head>
 <body{% if user.is_authenticated %} class="workspace"{% endif %}>
   {% workspace_navigation user request.resolver_match.url_name|default:"" as menu %}
   <header class="topbar">
     {% if user.is_authenticated %}
       <button class="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false" aria-label="{% translate 'Menu' %}" hidden>
-        {% include "core/_icon.html" with icon="menu" %}
+        {% include "core/components/_icon.html" with icon="menu" %}
       </button>
     {% endif %}
-    <a class="brand" href="{% url 'core:home' %}">{% include "core/_icon.html" with icon="machines" %}TrackRecord</a>
+    <a class="brand" href="{% url 'core:home' %}">{% include "core/components/_icon.html" with icon="machines" %}TrackRecord</a>
     {% if user.is_authenticated %}
       {% if menu.can_create %}
         {% if request.resolver_match.url_name == "machine_detail" %}
@@ -37,10 +25,10 @@
         <a class="quick-entry" href="{{ entry_url }}">+ {% translate "New entry" %}</a>
       {% endif %}
       <nav class="topnav" id="navigation">
-        {% include "core/_nav_links.html" with links=menu.main only %}
+        {% include "core/layouts/_nav_links.html" with links=menu.main only %}
         {% block nav %}{% endblock %}
         <div class="account">
-          {% if user.is_staff %}<a href="{% url 'admin:index' %}">{% include "core/_icon.html" with icon="admin" %}{% translate "Administration" %}</a>{% endif %}
+          {% if user.is_staff %}<a href="{% url 'admin:index' %}">{% include "core/components/_icon.html" with icon="admin" %}{% translate "Administration" %}</a>{% endif %}
           <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
             <span>{{ user.get_full_name|default:user.username }}</span>
@@ -61,7 +49,7 @@
   </main>
   {% if menu.tabs %}
     <nav class="mobile-tabs" aria-label="{% translate 'Quick navigation' %}">
-      {% include "core/_nav_links.html" with links=menu.tabs compact=True only %}
+      {% include "core/layouts/_nav_links.html" with links=menu.tabs compact=True only %}
     </nav>
   {% endif %}
 </body>

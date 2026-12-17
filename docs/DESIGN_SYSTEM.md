@@ -1,6 +1,6 @@
 # TrackRecord design system
 
-[The base template](../templates/base.html) links the stylesheets directly
+[The stylesheet list](../templates/core/layouts/_styles.html) links the stylesheets directly
 so browsers can fetch them in parallel. The order follows the cascade.
 All paths below are relative to [static/css](../static/css/).
 
@@ -19,7 +19,7 @@ All paths below are relative to [static/css](../static/css/).
 
 Keep responsive rules with their components. When a component extends a
 layout class such as `.card`, check both sides of the layout breakpoint.
-Use the shared `css_version` in the base template for cache invalidation.
+Use the shared `css_version` in the stylesheet list for cache invalidation.
 No build step is required.
 
 ## Choosing values
@@ -53,8 +53,28 @@ as timeline marker offsets with the component.
   label visible so the status is understandable without color.
 - Use `.records` with table headings and matching translated `data-label`
   values on cells for the stacked layout at 860px and below.
-- Reuse the shared form and filter templates in `templates/core/` to retain
+- Reuse the shared form and filter templates in `templates/core/components/` to retain
   field labels, keyboard navigation and validation feedback.
+
+## Template organization
+
+[base.html](../templates/base.html) provides the document shell for the
+workspace and login page. Django authentication templates stay under
+`templates/registration/`. Application templates use the `core/` namespace.
+
+| Directory under `templates/core/` | Contents |
+| --- | --- |
+| `layouts/` | Stylesheet list and shared menu links |
+| `components/` | Icons, common forms, filters and pagination |
+| `dashboard/` | Overview, event feed and open issues |
+| `machines/` | Machine list, detail and reusable machine table |
+| `counterparties/` | Counterparty list and detail |
+| `equipment/` | Equipment list, detail and write-off |
+| `journal/` | Entry workflow, revisions and service history |
+
+Prefix included fragments with an underscore. Keep domain-specific fragments
+with their feature, even when other pages include them. Define shared menu
+items and their child routes in [navigation.py](../core/templatetags/navigation.py).
 
 ## Checking changes
 

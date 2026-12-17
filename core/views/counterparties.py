@@ -18,7 +18,7 @@ def counterparty_list(request):
         "machines": ("machine_count", "name"), "contacts": ("active_contact_count", "name"),
         "contact": ("last_contact_at", "name"),
     }, "name")
-    return render(request, "core/counterparty_list.html", context)
+    return render(request, "core/counterparties/list.html", context)
 
 
 def _counterparty_queryset(filters):
@@ -69,4 +69,4 @@ def counterparty_detail(request, pk):
         "contacts": counterparty.contacts.filter(is_active=True),
         "machines": machines,
     }
-    return render(request, "core/counterparty_detail.html", context)
+    return render(request, "core/counterparties/detail.html", context)

@@ -16,7 +16,7 @@
       <summary>{% translate "Filters and sorting" %}{% if active_filters %} <span class="filter-count">{{ active_filters|length }}</span>{% endif %}</summary>
       <div class="filter-grid filter-primary">
         {% for field in filter_form.primary_filters %}
-          {% include "core/_filter_field.html" %}
+          {% include "core/components/_filter_field.html" %}
         {% endfor %}
       </div>
 
@@ -34,7 +34,7 @@
               <legend>{{ group.label }}</legend>
               <div class="filter-grid">
                 {% for field in group.fields %}
-                  {% include "core/_filter_field.html" %}
+                  {% include "core/components/_filter_field.html" %}
                 {% endfor %}
               </div>
             </fieldset>
@@ -43,9 +43,9 @@
       </details>
       {% endif %}
       <div class="list-sort">
-        <div class="filter-sort-field">{% include "core/_filter_field.html" with field=filter_form.sort %}</div>
-        <div class="filter-direction-field">{% include "core/_filter_field.html" with field=filter_form.direction %}</div>
-        <div class="filter-page-field">{% include "core/_filter_field.html" with field=filter_form.per_page %}</div>
+        <div class="filter-sort-field">{% include "core/components/_filter_field.html" with field=filter_form.sort %}</div>
+        <div class="filter-direction-field">{% include "core/components/_filter_field.html" with field=filter_form.direction %}</div>
+        <div class="filter-page-field">{% include "core/components/_filter_field.html" with field=filter_form.per_page %}</div>
       </div>
     </details>
     {% if active_filters or filter_form.errors %}

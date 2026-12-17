@@ -4,15 +4,15 @@
 {% block content %}
 <h1>{% translate "Overview" %}</h1>
 <div class="metrics">
-  <a class="card metric-machines" href="{% url 'core:home' %}">{% include "core/_icon.html" with icon="machines" %}{% translate "Machines" %}<strong>{{ totals.machines }}</strong></a>
-  <a class="card metric-issues" href="{% url 'core:issues' %}">{% include "core/_icon.html" with icon="issues" %}{% translate "Open issues" %}<strong>{{ issue_count }}</strong></a>
-  <a class="card metric-repair" href="{% url 'core:home' %}?status=under_repair">{% include "core/_icon.html" with icon="repair" %}{% translate "Under repair" %}<strong>{{ totals.repairs }}</strong></a>
-  <a class="card metric-clock" href="{% url 'core:home' %}?contact=overdue">{% include "core/_icon.html" with icon="clock" %}{% translate "No contact in 90 days" %}<strong>{{ overdue }}</strong></a>
+  <a class="card metric-machines" href="{% url 'core:home' %}">{% include "core/components/_icon.html" with icon="machines" %}{% translate "Machines" %}<strong>{{ totals.machines }}</strong></a>
+  <a class="card metric-issues" href="{% url 'core:issues' %}">{% include "core/components/_icon.html" with icon="issues" %}{% translate "Open issues" %}<strong>{{ issue_count }}</strong></a>
+  <a class="card metric-repair" href="{% url 'core:home' %}?status=under_repair">{% include "core/components/_icon.html" with icon="repair" %}{% translate "Under repair" %}<strong>{{ totals.repairs }}</strong></a>
+  <a class="card metric-clock" href="{% url 'core:home' %}?contact=overdue">{% include "core/components/_icon.html" with icon="clock" %}{% translate "No contact in 90 days" %}<strong>{{ overdue }}</strong></a>
 </div>
 <div class="grid">
   <section class="card">
     <div class="row"><h2>{% translate "Recent entries" %}</h2><a href="{% url 'core:feed' %}">{% translate "Event feed" %} →</a></div>
-    {% include "core/_activity.html" %}
+    {% include "core/dashboard/_activity.html" %}
   </section>
   <aside>
     <section class="card shortcuts">
