@@ -1,0 +1,150 @@
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--nav-bg);
+  color: var(--text-inverse);
+}
+.topbar a, .topbar .link, .menu-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-nav);
+  color: inherit;
+  min-height: var(--control-height);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+.brand {
+  font-size: var(--font-brand);
+  font-weight: var(--weight-bold);
+  letter-spacing: -.02em;
+}
+.brand .icon {
+  width: 26px;
+  height: 26px;
+  color: var(--nav-brand);
+}
+.quick-entry {
+  margin-left: auto;
+  padding: 0 var(--space-inset);
+  background: var(--nav-action);
+  font-weight: var(--weight-semibold);
+  justify-content: center;
+}
+.quick-entry:hover { background: var(--nav-action-hover); }
+.menu-toggle {
+  border: none;
+  background: transparent;
+  justify-content: center;
+  width: var(--control-height);
+  cursor: pointer;
+}
+.menu-toggle[hidden] { display: none; }
+@media (max-width: 1179px) {
+  .menu-toggle:not([hidden])[aria-expanded=false] ~ .topnav { display: none; }
+}
+.topnav {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: var(--space-xs);
+  color: var(--nav-text);
+  font-size: var(--font-small);
+}
+.topnav a { padding: var(--space-sm) var(--space-nav); }
+.topnav a:hover, .menu-toggle:hover {
+  background: var(--nav-hover);
+  color: var(--text-inverse);
+}
+.topnav [aria-current] {
+  background: var(--nav-current);
+  color: var(--text-inverse);
+  font-weight: var(--weight-semibold);
+}
+.topnav [aria-current] .icon { color: var(--nav-accent); }
+.topnav a + .directory { margin-top: var(--space-lg); }
+.account {
+  margin-top: auto;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--nav-border);
+}
+.account form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: 0 var(--space-nav);
+  overflow-wrap: anywhere;
+}
+.account .link { color: var(--nav-accent); }
+.account .link:hover { text-decoration: underline; }
+
+@media (min-width: 1180px) {
+  .workspace .topbar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: var(--space-2xl);
+    padding: var(--space-xl) var(--space-lg);
+  }
+  .brand { padding-left: var(--space-control); }
+  .quick-entry { margin: 0; }
+  .workspace .menu-toggle { display: none; }
+  .topnav { flex: 1; }
+}
+
+@media (max-width: 540px) {
+  .topbar {
+    padding: var(--space-label) var(--space-option) var(--space-label) var(--space-xs);
+    gap: var(--space-inline);
+  }
+  .topbar .brand { font-size: var(--font-base); }
+  .brand .icon { display: none; }
+  .quick-entry {
+    font-size: var(--font-meta);
+    padding: 0 var(--space-input-x);
+  }
+}
+
+/* Keep the last control and keyboard focus clear of the mobile tabs. */
+.mobile-tabs { display: none; }
+@media (max-width: 760px) {
+  html:has(.mobile-tabs) { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  .workspace:has(.mobile-tabs) { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+  .mobile-tabs {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 25;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: var(--surface);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--border);
+    box-shadow: var(--shadow-tabs);
+  }
+  .mobile-tabs a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-inline);
+    color: var(--muted);
+    min-height: var(--tab-height);
+    font-size: var(--font-tab);
+    font-weight: var(--weight-semibold);
+    overflow-wrap: anywhere;
+  }
+  .mobile-tabs [aria-current] {
+    color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: inset 0 3px var(--accent);
+  }
+  .mobile-tabs a:focus-visible { outline-offset: -3px; }
+  .workspace:has(input:focus, textarea:focus, select:focus) .mobile-tabs { display: none; }
+}

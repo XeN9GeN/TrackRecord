@@ -1,0 +1,96 @@
+.container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--space-2xl);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1180px) {
+  .workspace {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+  }
+  .workspace .container { padding: var(--space-3xl); }
+}
+
+.narrow {
+  max-width: 380px;
+  margin: 3rem auto;
+}
+
+.row {
+  display: flex;
+  gap: var(--space-lg);
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xl);
+  margin-bottom: var(--space-lg);
+  box-shadow: var(--shadow-card);
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .grid { grid-template-columns: 1fr; }
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: fit-content(45%) minmax(0, 1fr);
+  gap: var(--space-xs) var(--space-lg);
+  margin: 0;
+}
+.facts dt { color: var(--muted); }
+.facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.grid > * { min-width: 0; }
+
+.contact + .contact {
+  margin-top: var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--border);
+}
+.contact { overflow-wrap: anywhere; }
+.breadcrumb { margin: 0 0 var(--space-md); }
+
+.container > .row {
+  margin-bottom: var(--space-lg);
+  align-items: center;
+}
+.container > .row h1 { margin: 0; }
+.card > .row { margin-bottom: var(--space-inset); }
+.card > .row h2 { margin: 0; }
+
+.section-links { display: none; }
+
+@media (max-width: 860px) {
+  .container { padding: var(--space-lg); }
+  .grid { gap: 0; }
+  .section-links {
+    display: flex;
+    gap: var(--space-lg);
+    margin-bottom: var(--space-sm);
+  }
+  .section-links a { padding: var(--space-option) 0; }
+}
+
+@media (max-width: 600px) {
+  .container { padding: var(--space-inset); }
+  .card { padding: var(--space-lg); }
+  .row { gap: var(--space-sm); }
+  .narrow { margin: var(--space-lg) auto; }
+}

@@ -1,0 +1,122 @@
+.feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.entry {
+  border-left: 3px solid var(--border);
+  padding: var(--space-xs) 0 var(--space-md) var(--space-lg);
+  margin-bottom: var(--space-md);
+}
+.entry.is-open-issue { border-left-color: var(--danger); }
+.entry-head {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.entry-title { font-weight: var(--weight-semibold); }
+.entry-meta {
+  color: var(--muted);
+  font-size: var(--font-meta);
+}
+.entry-effect {
+  font-size: var(--font-small);
+  margin: var(--space-xs) 0;
+}
+
+.markdown p { margin: var(--space-field) 0; }
+.markdown ul, .markdown ol {
+  margin: var(--space-field) 0;
+  padding-left: 1.4rem;
+}
+.markdown code {
+  background: var(--surface-muted);
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-xs);
+}
+.markdown pre {
+  background: var(--surface-muted);
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+}
+.markdown blockquote {
+  margin: var(--space-field) 0;
+  padding-left: var(--space-md);
+  border-left: 3px solid var(--border);
+  color: var(--muted);
+}
+.markdown table { width: auto; }
+
+.entry-attachments {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-md) 0 0;
+  display: grid;
+  gap: var(--space-md);
+}
+.entry-attachments li { overflow-wrap: anywhere; }
+.entry-attachments :is(img, audio, video) {
+  display: block;
+  max-width: 100%;
+  margin-bottom: var(--space-inline);
+}
+.entry-attachments img {
+  max-height: 12rem;
+  border-radius: var(--radius-sm);
+}
+.entry-attachments video { width: 20rem; }
+
+.history-types { margin-bottom: var(--space-md); }
+.history-types .filters { margin-bottom: 0; }
+
+/* Service history */
+#history { scroll-margin-top: var(--space-lg); }
+.timeline .entry {
+  position: relative;
+  margin: 0 0 0 var(--space-label);
+  padding: 0 0 var(--space-2xl) 1.15rem;
+  border-width: 2px;
+}
+.timeline .entry:last-child { padding-bottom: var(--space-xs); }
+.timeline .entry::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: .4rem;
+  width: 10px;
+  height: 10px;
+  background: var(--timeline-marker);
+  border-radius: var(--radius-circle);
+  box-shadow: 0 0 0 3px var(--surface);
+}
+.timeline .is-open-issue::before { background: var(--danger); }
+.entry time {
+  font-size: var(--font-small);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.entry .entry-title {
+  display: inline-block;
+  margin: var(--space-field) 0 var(--space-tight);
+  font-size: var(--font-title);
+}
+.entry-head { margin-bottom: var(--space-inline); }
+.entry-effect {
+  padding: var(--space-input-y) var(--space-option);
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+}
+.entry-description summary {
+  color: var(--accent);
+  padding: var(--space-option) 0;
+  cursor: pointer;
+}
+.markdown { overflow-x: auto; }
+.entry-attachments li {
+  padding: var(--space-option);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}

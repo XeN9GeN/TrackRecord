@@ -1,4 +1,4 @@
-/* Shared visual values. Keep selectors and component layout in app.css. */
+/* Shared visual values. Keep selectors and layout in their respective modules. */
 :root {
   /* Surfaces and content */
   --bg: #f3f6fa;

@@ -1,0 +1,95 @@
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+.metrics strong {
+  display: block;
+  margin-top: var(--space-sm);
+  font-size: var(--font-metric);
+  color: var(--text);
+}
+.metrics a:hover { border-color: var(--accent); }
+.shortcuts a {
+  display: flex;
+  padding: var(--space-field) 0;
+  overflow-wrap: anywhere;
+}
+.activity li {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--space-md);
+  padding: var(--space-item) 0;
+  overflow-wrap: anywhere;
+}
+.activity li + li { border-top: 1px solid var(--border); }
+.activity li:first-child { padding-top: 0; }
+.activity li:last-child { padding-bottom: 0; }
+@media (max-width: 760px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
+    margin-bottom: var(--space-lg);
+  }
+  .metrics .card {
+    padding: var(--space-md);
+    margin: 0;
+  }
+  .activity li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-tight);
+  }
+  .metrics .icon { display: none; }
+}
+.metrics .card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  color: var(--muted);
+  font-size: var(--font-small);
+  font-weight: var(--weight-medium);
+}
+.metrics .card:hover { text-decoration: none; }
+.metrics .icon {
+  position: absolute;
+  bottom: var(--space-xl);
+  right: var(--space-lg);
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+  border-radius: var(--radius-icon);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.metric-issues .icon {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+.metric-repair .icon {
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+.metric-clock .icon {
+  color: var(--time);
+  background: var(--time-soft);
+}
+.shortcuts .row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-sm);
+}
+.shortcuts strong {
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+.activity li > div:first-child { font-size: var(--font-meta); }
+.activity .entry-title {
+  display: inline-block;
+  color: var(--text);
+  font-size: var(--font-base);
+  margin: var(--space-tight) 0;
+}
+.activity .entry-title:hover { color: var(--accent); }
+.activity li:only-child.muted { display: block; }

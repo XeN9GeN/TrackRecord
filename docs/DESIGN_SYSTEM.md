@@ -1,9 +1,26 @@
 # TrackRecord design system
 
-The standard interface loads [tokens.css](../static/css/tokens.css) before
-[app.css](../static/css/app.css) in [base.html](../templates/base.html).
-The first file defines shared CSS custom properties. The second applies them
-to components and handles layout. Both files work without a build step.
+[The base template](../templates/base.html) links the stylesheets directly
+so browsers can fetch them in parallel. The order follows the cascade.
+All paths below are relative to [static/css](../static/css/).
+
+| Module | Responsibility |
+| --- | --- |
+| `tokens.css` | Shared visual values |
+| `base.css` | Document defaults, typography, focus and accessibility utilities |
+| `layout/workspace.css` | Page container, grid, cards and detail layouts |
+| `layout/navigation.css` | Header, desktop sidebar, account and mobile tabs |
+| `components/controls.css` | Buttons, messages, badges and shared actions |
+| `components/tables.css` | Tables and stacked mobile records |
+| `components/forms.css` | Form fields, validation and log entry editor |
+| `components/filters.css` | Directory filters, search, sorting and pagination |
+| `components/history.css` | Entries, Markdown, attachments and timeline |
+| `pages/overview.css` | Metrics, shortcuts and activity lists |
+
+Keep responsive rules with their components. When a component extends a
+layout class such as `.card`, check both sides of the layout breakpoint.
+Use the shared `css_version` in the base template for cache invalidation.
+No build step is required.
 
 ## Choosing values
 
