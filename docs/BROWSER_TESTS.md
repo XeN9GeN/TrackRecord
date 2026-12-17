@@ -39,3 +39,11 @@ After an intentional change, inspect the new appearance, then run
 `UPDATE_VISUALS=1 .venv/bin/pytest -m browser -k visual` locally. Review the
 four PNGs before committing. CI never updates references. Keep diagnostics
 under the ignored `output/` directory, separate from the test fixtures.
+
+## Continuous integration
+
+The application workflow runs the browser suite after the server and Node
+tests on pushes and pull requests. CI installs Chromium headless shell and
+DejaVu fonts. If the suite fails, only diagnostics from `output/browser/`
+are uploaded as `browser-failures` for three days. No local reports are
+included in the workflow.
