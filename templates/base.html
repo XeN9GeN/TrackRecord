@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} · TrackRecord</title>
-  {# Bump this revision when app.css changes so cached styles match the templates. #}
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261216-3">
+  {# Bump this revision on stylesheet changes so cached styles match the templates. #}
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=20261217-1">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261217-1">
 </head>
 <body{% if user.is_authenticated %} class="workspace"{% endif %}>
   <header class="topbar">

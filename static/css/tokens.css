@@ -1,0 +1,120 @@
+/* Shared visual values. Keep selectors and component layout in app.css. */
+:root {
+  /* Surfaces and content */
+  --bg: #f3f6fa;
+  --surface: #ffffff;
+  --surface-muted: #eef0f3;
+  --surface-search: #f8fafc;
+  --surface-heading: #f5f8fc;
+  --surface-hover: #f6f9ff;
+  --text: #16253b;
+  --text-inverse: #ffffff;
+  --muted: #56677e;
+  --border: #dde1e7;
+  --border-strong: #9caec6;
+  --timeline-marker: #6483a9;
+
+  /* Actions and feedback */
+  --accent: #1859b8;
+  --accent-soft: #e6eefb;
+  --accent-soft-hover: #dbe8fa;
+  --accent-border: #cbdcf5;
+  --accent-strong: #174c96;
+  --focus-ring: 3px solid #4986df;
+  --focus-ring-compact: 2px solid var(--accent);
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --danger-border: #f3b8b2;
+  --danger-surface: #fffafa;
+  --ok: #18794e;
+  --ok-soft: #e5f5ec;
+  --warn: #9a6700;
+  --warn-soft: #fff4d6;
+  --time: #6740aa;
+  --time-soft: #f0ebff;
+
+  /* Dark navigation */
+  --nav-bg: #12233c;
+  --nav-text: #d3deef;
+  --nav-border: #354760;
+  --nav-hover: #203752;
+  --nav-current: #244570;
+  --nav-accent: #92cdff;
+  --nav-brand: #75c9ff;
+  --nav-action: #2464ce;
+  --nav-action-hover: #1654ba;
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-tab: .72rem;
+  --font-counter: .75rem;
+  --font-caption: .8rem;
+  --font-meta: .85rem;
+  --font-small: .9rem;
+  --font-body: 15px;
+  --font-base: 1rem;
+  --font-title: 1.05rem;
+  --font-brand: 1.15rem;
+  --font-section: 1.2rem;
+  --font-page: 1.75rem;
+  --font-metric: 1.8rem;
+  --font-symbol: 1.1rem;
+  --font-toggle: 1.25rem;
+  --line-height: 1.5;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Shared spacing and compact insets */
+  --space-xs: .25rem;
+  --space-sm: .5rem;
+  --space-md: .75rem;
+  --space-lg: 1rem;
+  --space-xl: 1.25rem;
+  --space-2xl: 1.5rem;
+  --space-3xl: 2rem;
+  --space-compact: .3rem;
+  --space-input-y: .45rem;
+  --space-input-x: .55rem;
+  --space-item: .8rem;
+  --space-tight: .15rem;
+  --space-inline: .2rem;
+  --space-field: .35rem;
+  --space-label: .4rem;
+  --space-control: .6rem;
+  --space-option: .65rem;
+  --space-nav: .7rem;
+  --space-inset: .85rem;
+  --space-row: .9rem;
+
+  /* Shape, elevation and control geometry */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-icon: 10px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --radius-circle: 50%;
+  --shadow-card: 0 2px 4px #20385806;
+  --shadow-popup: 0 8px 24px #1822301a;
+  --shadow-tabs: 0 -3px 14px #132d4f0a;
+  --control-height: 44px;
+  --filter-height: 42px;
+  --summary-height: 48px;
+  --tab-height: 3.75rem;
+  --toggle-width: 2.5rem;
+  --checkbox-size: 20px;
+  --input-padding: var(--space-input-y) var(--space-input-x);
+  --option-padding: var(--space-input-x) var(--space-option);
+  --button-padding: var(--space-control) var(--space-row);
+  --editor-width: 56rem;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --font-page: 1.4rem;
+    --font-section: 1.08rem;
+  }
+}
