@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404, render
 
 from ..forms.directory import CounterpartyFilterForm
 from ..models import ContactPerson, Counterparty, IssueStatus, Machine
-from .directory import filter_last_contact, list_context
+from .directory import filter_last_contact, list_context, match_words
 
 
 @login_required
@@ -29,13 +29,13 @@ def _counterparty_queryset(filters):
     )
     for term in filters.get("q", "").split():
         contacts = ContactPerson.objects.filter(counterparty=OuterRef("pk"), is_active=True).filter(
-            Q(full_name__icontains=term) | Q(phones__icontains=term) | Q(email__icontains=term)
+            match_words("full_name", term) | Q(phones__icontains=term) | Q(email__icontains=term)
         )
         machines = Machine.objects.filter(current_owner=OuterRef("pk")).filter(
-            Q(factory_number__icontains=term) | Q(model__name__icontains=term)
+            Q(factory_number__icontains=term) | match_words("model__name", term)
         )
         counterparties = counterparties.filter(
-            Q(name__icontains=term) | Q(inn__icontains=term) | Q(region__icontains=term)
+            match_words("name", term) | Q(inn__icontains=term) | match_words("region", term)
             | Q(Exists(contacts)) | Q(Exists(machines))
         )
     if filters.get("activity"):

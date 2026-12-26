@@ -36,6 +36,13 @@ at `/`. Use **New entry** to choose a machine from any page.
 - `/issues/` lists open issues oldest first. Filter by age or author and open the
   maintenance form with the issue already selected. Saving the work resolves it.
 
+Directory, feed and issue searches require every term to match, possibly in different
+fields. Substring matches always count. PostgreSQL `pg_trgm` also matches misspelled
+words of five or more letters in names, regions and titles. Serial numbers are compared
+as a whole for fuzzy matches when the query term has at least seven alphanumeric
+characters including a letter. Numeric queries, factory numbers, tax IDs, phone numbers
+and email addresses use substring matching only.
+
 See [event order](docs/DOMAIN.md#event-order-and-integrity) for backdated entries
 and [deployment](docs/DEPLOY.md#nightly-backups) for scheduled backups and restore drills.
 Tests require the PostgreSQL 16 client utilities on PATH and a role with CREATEDB.

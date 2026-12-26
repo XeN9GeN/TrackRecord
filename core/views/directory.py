@@ -1,8 +1,26 @@
 from datetime import timedelta
 
+from django.contrib.postgres.search import TrigramSimilarity, TrigramStrictWordSimilarity
 from django.core.paginator import Paginator
 from django.db.models import F, Q
+from django.db.models.lookups import GreaterThanOrEqual
 from django.utils import timezone
+
+
+def match_words(field, term):
+    """Match substrings and allow typos within individual words of longer names."""
+    match = Q(**{f"{field}__icontains": term})
+    if len(term) >= 5 and term.isalpha():
+        match |= Q(GreaterThanOrEqual(TrigramStrictWordSimilarity(term, field), 0.4))
+    return match
+
+
+def match_serial(field, term):
+    """Compare the whole serial, keeping short codes and numeric searches literal."""
+    match = Q(**{f"{field}__icontains": term})
+    if sum(c.isalnum() for c in term) >= 7 and any(c.isalpha() for c in term):
+        match |= Q(GreaterThanOrEqual(TrigramSimilarity(field, term), 0.5))
+    return match
 
 
 def filter_last_contact(objects, filters):

@@ -365,3 +365,31 @@ def test_directory_searchable_fields_keep_native_choices(client_logged_in, direc
         assert f'name="{name}"' in response.content.decode()
         assert form.fields[name].choices
     assert "js/searchable-select.js" in response.content.decode()
+
+
+def test_fuzzy_search_combines_terms_and_preserves_counts(client_logged_in, directory):
+    response = client_logged_in.get(reverse("core:home"), {"q": "controler North"})
+    assert list(response.context["machines"]) == [directory["busy"]]
+    assert response.context["machines"][0].open_issues == 2
+
+    response = client_logged_in.get(reverse("core:equipment_list"), {"q": "CONTROXLER 101"})
+    assert [unit.serial_number for unit in response.context["equipment"]] == ["CTRL-A", "CTRL-B"]
+
+
+def test_fuzzy_contact_search_only_includes_active_contacts(client_logged_in, directory):
+    response = client_logged_in.get(reverse("core:counterparty_list"), {"q": "Enginer"})
+    assert list(response.context["counterparties"]) == [directory["owner"]]
+
+
+@pytest.mark.parametrize("route", ["feed", "issues"])
+def test_fuzzy_title_search(client_logged_in, directory, route):
+    response = client_logged_in.get(reverse(f"core:{route}"), {"q": "Recordd 201"})
+    assert {entry.machine_id for entry in response.context["entries"]} == {directory["other"].pk}
+
+
+def test_fuzzy_serial_search_keeps_numeric_and_short_codes_literal(client_logged_in, directory):
+    unit = Equipment.objects.create(type=directory["sensor"], serial_number="ABC-12345678")
+    url = reverse("core:equipment_list")
+    assert list(client_logged_in.get(url, {"q": "ABC-12395678"}).context["equipment"]) == [unit]
+    for query in ("12345679", "CTRL-C"):
+        assert not client_logged_in.get(url, {"q": query}).context["equipment"]

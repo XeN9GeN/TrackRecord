@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404, render
 
 from ..forms.directory import MachineFilterForm
 from ..models import Equipment, IssueStatus, LogEntry, LogKind, Machine
-from .directory import filter_last_contact, list_context
+from .directory import filter_last_contact, list_context, match_serial, match_words
 
 
 @login_required
@@ -32,13 +32,13 @@ def _machine_queryset(filters):
     installed = Equipment.objects.filter(current_machine=OuterRef("pk"))
     for term in filters.get("q", "").split():
         matching_equipment = installed.filter(
-            Q(serial_number__icontains=term) | Q(type__name__icontains=term)
+            match_serial("serial_number", term) | match_words("type__name", term)
         )
         machines = machines.filter(
             Q(factory_number__icontains=term)
-            | Q(model__name__icontains=term)
-            | Q(current_owner__name__icontains=term)
-            | Q(current_owner__region__icontains=term)
+            | match_words("model__name", term)
+            | match_words("current_owner__name", term)
+            | match_words("current_owner__region", term)
             | Q(Exists(matching_equipment))
         )
     if filters.get("status"):

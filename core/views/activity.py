@@ -9,7 +9,7 @@ from django.views.decorators.http import require_POST
 from ..forms.activity import ActivityFilter, IssueFilter, MachinePicker
 from ..models import IssueStatus, LogEntry, Machine, MachineStatus
 from ..roles import CREATE_ENTRY, READ_ACTIVITY
-from .directory import filter_last_contact, list_context
+from .directory import filter_last_contact, list_context, match_serial, match_words
 
 
 def _entries():
@@ -61,9 +61,9 @@ def activity(request, issues=False):
             entries = entries.filter(**{lookup: filters[key]})
     for term in filters.get("q", "").split():
         entries = entries.filter(
-            Q(title__icontains=term) | Q(machine__factory_number__icontains=term)
-            | Q(machine__model__name__icontains=term) | Q(machine__current_owner__name__icontains=term)
-            | Q(equipment__serial_number__icontains=term)
+            match_words("title", term) | Q(machine__factory_number__icontains=term)
+            | match_words("machine__model__name", term) | match_words("machine__current_owner__name", term)
+            | match_serial("equipment__serial_number", term)
         )
     context = list_context(request, entries, form, "entries", {
         "recorded": ("created_at", "pk"), "event": ("event_date", "pk"),
