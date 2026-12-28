@@ -79,6 +79,29 @@ def test_machine_search_excludes_uninstalled_equipment(client_logged_in, enginee
         assert list(response.context["machines"]) == []
 
 
+def test_entry_search_filters_only_eligible_choices(client_logged_in, directory):
+    busy = directory["busy"]
+
+    def options(field, kind, query):
+        url = reverse("core:log_entry_options", args=[busy.pk, field])
+        response = client_logged_in.get(url, {"kind": kind, "q": query})
+        assert response.status_code == 200
+        return set(response.json()["ids"])
+
+    stock = Equipment.objects.get(serial_number="STOCK-ONLY")
+    installed = Equipment.objects.get(serial_number="CTRL-A")
+    assert options("equipment", LogKind.EQUIPMENT_INSTALL, "controler") == {stock.pk}
+    assert options("equipment", LogKind.SOFTWARE_UPDATE, "controler CTRL-A") == {installed.pk}
+    assert options("equipment", LogKind.EQUIPMENT_REMOVAL, "S-1") == set()
+
+    contact = ContactPerson.objects.get(email="bob1@example.com")
+    assert options("contact", LogKind.ISSUE, "enginer bob1@example.com") == {contact.pk}
+    assert options("contact", LogKind.ISSUE, "Former") == set()
+    assert options("new_owner", LogKind.OWNERSHIP_CHANGE, "Gamma") == {directory["empty"].pk}
+    assert options("new_owner", LogKind.OWNERSHIP_CHANGE, "Alpha") == set()
+    assert options("new_owner", LogKind.OWNERSHIP_CHANGE, "Beta") == set()
+
+
 @pytest.mark.parametrize(("filters", "expected"), [
     ({"status": "under_repair"}, ["busy", "other"]),
     ({"model": "other_model"}, ["other"]),

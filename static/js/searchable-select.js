@@ -17,6 +17,7 @@
     input.setAttribute("role", "combobox");
     input.setAttribute("aria-autocomplete", "list");
     input.setAttribute("aria-expanded", "false");
+    if (select.required) input.setAttribute("aria-required", "true");
     input.title = select.dataset.searchPlaceholder;
     for (const attribute of ["aria-describedby", "aria-invalid"]) {
       if (select.hasAttribute(attribute)) input.setAttribute(attribute, select.getAttribute(attribute));
@@ -52,6 +53,14 @@
 
     let matches = [];
     let active = -1;
+    let searchRequest;
+    let searchTimer;
+
+    function cancelSearch() {
+      clearTimeout(searchTimer);
+      searchRequest?.abort();
+      list.removeAttribute("aria-busy");
+    }
 
     function restore() {
       const selected = options.find((option) => option.value === select.value);
@@ -60,6 +69,7 @@
     }
 
     function close() {
+      cancelSearch();
       dropdown.hidden = true;
       input.setAttribute("aria-expanded", "false");
       toggle.setAttribute("aria-expanded", "false");
@@ -82,13 +92,13 @@
     function choose(option) {
       const changed = select.value !== option.value;
       select.value = option.value;
+      input.setCustomValidity("");
       close();
       if (changed) select.dispatchEvent(new Event("change", { bubbles: true }));
     }
 
-    function open(query = "") {
-      const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
-      matches = options.filter((option) => terms.every((term) => normalize(option.label).includes(term)));
+    function renderMatches(results, loading = false) {
+      matches = results;
       list.replaceChildren();
       matches.forEach((option, index) => {
         const item = document.createElement("div");
@@ -100,12 +110,45 @@
         item.addEventListener("click", () => choose(option));
         list.append(item);
       });
-      empty.hidden = matches.length > 0;
+      empty.hidden = loading || matches.length > 0;
       dropdown.hidden = false;
       input.setAttribute("aria-expanded", "true");
       toggle.setAttribute("aria-expanded", "true");
       const selected = matches.findIndex((option) => option.value === select.value);
       activate(selected >= 0 ? selected : matches.length ? 0 : -1);
+    }
+
+    function open(query = "") {
+      cancelSearch();
+      const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
+      const localMatches = () =>
+        options.filter((option) => terms.every((term) => normalize(option.label).includes(term)));
+      if (!terms.length || !select.dataset.searchUrl) {
+        renderMatches(localMatches());
+        return;
+      }
+
+      renderMatches([], true);
+      list.setAttribute("aria-busy", "true");
+      searchTimer = setTimeout(async () => {
+        const controller = new AbortController();
+        searchRequest = controller;
+        const url = new URL(select.dataset.searchUrl, document.baseURI);
+        url.searchParams.set("q", query.trim());
+        try {
+          const response = await fetch(url, { signal: controller.signal });
+          if (!response.ok) throw new Error("Option search failed");
+          const { ids } = await response.json();
+          if (!controller.signal.aborted) {
+            const values = new Set(ids.map(String));
+            renderMatches(options.filter((option) => values.has(option.value)));
+          }
+        } catch {
+          if (!controller.signal.aborted) renderMatches(localMatches());
+        } finally {
+          if (!controller.signal.aborted) list.removeAttribute("aria-busy");
+        }
+      }, 150);
     }
 
     input.addEventListener("focus", () => {
@@ -120,6 +163,7 @@
       }
     });
     input.addEventListener("input", () => {
+      input.setCustomValidity("");
       if (input.value === "" && options.some((option) => option.value === "")) {
         const changed = select.value !== "";
         select.value = "";
@@ -161,6 +205,12 @@
       else open();
     });
     select.addEventListener("change", restore);
+    select.addEventListener("invalid", (event) => {
+      event.preventDefault();
+      input.focus();
+      input.setCustomValidity(select.validationMessage);
+      input.reportValidity();
+    });
     select.form?.addEventListener("reset", () => setTimeout(close, 0));
 
     select.before(root);

@@ -37,6 +37,11 @@ def test_resolve_fault_from_register(machine, workspace):
 
 def test_install_update_rollback_remove_and_write_off(machine, equipment, workspace):
     page = workspace
+    page.goto("/entries/new/")
+    page.locator("#id_machine").fill("duomatik 67")
+    page.get_by_role("option", name=str(machine)).click()
+    page.locator("form button.primary").click()
+    expect(page).to_have_url(f"/machines/{machine.pk}/entries/new/")
     page.goto(f"/machines/{machine.pk}/")
     for kind, title, version in (
         ("equipment_install", "Install", "1.0"),
@@ -45,7 +50,8 @@ def test_install_update_rollback_remove_and_write_off(machine, equipment, worksp
         ("equipment_removal", "Remove", None),
     ):
         open_entry(page, kind)
-        page.locator("#id_equipment").select_option(str(equipment.pk))
+        page.locator("#id_equipment").fill("controler C-1001")
+        page.get_by_role("option", name=str(equipment)).click()
         if version:
             page.locator("#id_software_version").fill(version)
         save(page, title)

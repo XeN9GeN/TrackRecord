@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth import get_user_model
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from ..models import LogKind, Machine
@@ -10,6 +11,10 @@ class MachinePicker(DirectoryFilterForm):
     q = direction = per_page = None
     searchable_filter_names = ("machine",)
     machine = forms.ModelChoiceField(label=_("Machine"), queryset=Machine.objects.select_related("model"))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["machine"].widget.attrs["data-search-url"] = reverse("core:machine_options")
 
 
 class AuthorField(forms.ModelChoiceField):

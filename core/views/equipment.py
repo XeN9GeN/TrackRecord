@@ -2,7 +2,6 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 
@@ -10,7 +9,7 @@ from ..forms.directory import EquipmentFilterForm
 from ..forms.log_entries import EquipmentWriteOffForm
 from ..models import Equipment, EquipmentState, LogEntry, LogKind
 from ..services import create_log_entry
-from .directory import list_context, match_serial, match_words
+from .directory import list_context, search_equipment
 
 
 @login_required
@@ -32,14 +31,7 @@ def equipment_list(request):
 
 def _equipment_queryset(filters):
     equipment = Equipment.objects.select_related("type", "current_machine__model", "current_machine__current_owner")
-    for term in filters.get("q", "").split():
-        equipment = equipment.filter(
-            match_serial("serial_number", term)
-            | match_words("type__name", term)
-            | Q(current_machine__factory_number__icontains=term)
-            | match_words("current_machine__model__name", term)
-            | match_words("current_machine__current_owner__name", term)
-        )
+    equipment = search_equipment(equipment, filters.get("q", ""))
     if filters.get("state"):
         equipment = equipment.filter(state=filters["state"])
     if filters.get("type"):

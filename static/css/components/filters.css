@@ -60,7 +60,7 @@
 .filter-field { min-width: 0; }
 
 .searchable-select { position: relative; }
-.list-filters .searchable-select input { padding-right: var(--toggle-width); }
+:is(.list-filters, .form) .searchable-select input { padding-right: var(--toggle-width); }
 .searchable-select-toggle {
   position: absolute;
   top: 0;
@@ -76,6 +76,7 @@
   font-size: var(--font-toggle);
   cursor: pointer;
 }
+.form .searchable-select-toggle { height: var(--control-height); }
 .searchable-select-dropdown {
   position: absolute;
   top: calc(100% + .35rem);

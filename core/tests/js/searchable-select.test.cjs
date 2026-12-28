@@ -22,6 +22,7 @@ class Element extends EventTarget {
   getAttribute(name) { return this.attributes.get(name) ?? null; }
   hasAttribute(name) { return this.attributes.has(name); }
   removeAttribute(name) { this.attributes.delete(name); }
+  setCustomValidity() {}
   append(...elements) {
     for (const element of elements) {
       if (element.parent) element.parent.children.splice(element.parent.children.indexOf(element), 1);
@@ -77,7 +78,7 @@ function fixture(value = "") {
     createElement: (tagName) => Object.assign(new Element(tagName), { document }),
     querySelectorAll: () => [select], querySelector: () => label,
   };
-  const initialize = () => runInNewContext(script, { document, Event, setTimeout });
+  const initialize = () => runInNewContext(script, { document, Event, setTimeout, clearTimeout });
   initialize();
   const root = body.children[1];
   const [, input, toggle, dropdown] = root.children;

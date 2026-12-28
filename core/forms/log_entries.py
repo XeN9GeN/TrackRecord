@@ -1,4 +1,5 @@
 from django import forms
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -14,6 +15,7 @@ from ..models import (
     LogSource,
     MachineStatus,
 )
+from .widgets import searchable_select_attrs
 
 # Kinds an engineer can record from the machine page; initial import is done by a command.
 FORM_KINDS = [kind for kind in LogKind if kind != LogKind.INITIAL_IMPORT]
@@ -80,6 +82,9 @@ class LogEntryForm(LogEntryContentForm):
 
     contact = forms.ModelChoiceField(label=_("Who reported it"), queryset=ContactPerson.objects.none(), required=False)
 
+    class Media:
+        js = ("js/searchable-select.js",)
+
     def __init__(self, *args, machine, kind, **kwargs):
         super().__init__(*args, **kwargs)
         self.kind = kind
@@ -125,6 +130,14 @@ class LogEntryForm(LogEntryContentForm):
                     queryset=machine.log_entries.filter(issue_status=LogEntry.IssueStatus.OPEN),
                     required=False,
                     widget=forms.CheckboxSelectMultiple,
+                )
+        for name in ("contact", "equipment", "new_owner"):
+            if name in self.fields:
+                widget = self.fields[name].widget
+                widget.attrs.update(searchable_select_attrs())
+                widget.attrs["data-search-url"] = reverse(
+                    "core:log_entry_options", kwargs={"machine_pk": machine.pk, "field": name},
+                    query={"kind": kind},
                 )
         self.order_fields(["event_date", "source", "contact", "equipment", "software_version",
                            "new_owner", "new_status", "resolves", "title", "text", "attachments"])  # fmt: skip

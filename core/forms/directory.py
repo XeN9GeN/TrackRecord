@@ -2,6 +2,7 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 
 from ..models import Counterparty, EquipmentState, EquipmentType, Machine, MachineModel, MachineStatus
+from .widgets import searchable_select_attrs
 
 
 class DirectoryFilterForm(forms.Form):
@@ -26,12 +27,7 @@ class DirectoryFilterForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for name in self.searchable_filter_names:
-            self.fields[name].widget.attrs.update({
-                "data-searchable-select": "true",
-                "data-search-placeholder": _("Type to filter options"),
-                "data-no-results": _("No matching options."),
-                "data-open-label": _("Show options"),
-            })
+            self.fields[name].widget.attrs.update(searchable_select_attrs())
 
     class Media:
         js = ("js/searchable-select.js",)

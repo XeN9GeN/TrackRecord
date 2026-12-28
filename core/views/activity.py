@@ -4,12 +4,12 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from ..forms.activity import ActivityFilter, IssueFilter, MachinePicker
 from ..models import IssueStatus, LogEntry, Machine, MachineStatus
 from ..roles import CREATE_ENTRY, READ_ACTIVITY
-from .directory import filter_last_contact, list_context, match_serial, match_words
+from .directory import filter_last_contact, list_context, match_serial, match_words, search_machines, search_option_ids
 
 
 def _entries():
@@ -94,3 +94,10 @@ def choose_machine(request):
     if form.is_valid():
         return redirect("core:log_entry_create", machine_pk=form.cleaned_data["machine"].pk)
     return render(request, "core/journal/choose_machine.html", {"form": form})
+
+
+@login_required
+@permission_required(CREATE_ENTRY, raise_exception=True)
+@require_GET
+def machine_options(request):
+    return search_option_ids(request, MachinePicker().fields["machine"].queryset, search_machines)

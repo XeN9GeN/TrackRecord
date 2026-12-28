@@ -12,5 +12,6 @@
     <a href="?">{% translate "Change kind" %}</a>
   </div>
   {% include "core/components/_form.html" with submit_label=_("Save entry") %}
+  {{ form.media }}
 </section>
 {% endblock %}

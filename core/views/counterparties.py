@@ -1,10 +1,10 @@
 from django.contrib.auth.decorators import login_required, permission_required
-from django.db.models import Count, Exists, Max, OuterRef, Q
+from django.db.models import Count, Max, Q
 from django.shortcuts import get_object_or_404, render
 
 from ..forms.directory import CounterpartyFilterForm
-from ..models import ContactPerson, Counterparty, IssueStatus, Machine
-from .directory import filter_last_contact, list_context, match_words
+from ..models import Counterparty, IssueStatus
+from .directory import filter_last_contact, list_context, search_counterparties
 
 
 @login_required
@@ -27,17 +27,7 @@ def _counterparty_queryset(filters):
         active_contact_count=Count("contacts", filter=Q(contacts__is_active=True), distinct=True),
         last_contact_at=Max("machines__last_contact_at"),
     )
-    for term in filters.get("q", "").split():
-        contacts = ContactPerson.objects.filter(counterparty=OuterRef("pk"), is_active=True).filter(
-            match_words("full_name", term) | Q(phones__icontains=term) | Q(email__icontains=term)
-        )
-        machines = Machine.objects.filter(current_owner=OuterRef("pk")).filter(
-            Q(factory_number__icontains=term) | match_words("model__name", term)
-        )
-        counterparties = counterparties.filter(
-            match_words("name", term) | Q(inn__icontains=term) | match_words("region", term)
-            | Q(Exists(contacts)) | Q(Exists(machines))
-        )
+    counterparties = search_counterparties(counterparties, filters.get("q", ""))
     if filters.get("activity"):
         counterparties = counterparties.filter(is_active=filters["activity"] == "active")
     if filters.get("region"):

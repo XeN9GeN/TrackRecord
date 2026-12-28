@@ -2,13 +2,36 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
+from django.views.decorators.http import require_GET
 
 from ..forms.log_entries import FORM_KINDS, AmendLogEntryForm, LogEntryForm
 from ..models import LogEntry, LogKind, Machine
 from ..roles import CREATE_ENTRY
 from ..services import amend_log_entry, can_amend, create_log_entry
+from .directory import search_contacts, search_counterparties, search_equipment, search_option_ids
+
+OPTION_SEARCHES = {
+    "contact": search_contacts,
+    "equipment": search_equipment,
+    "new_owner": search_counterparties,
+}
+
+
+@login_required
+@permission_required(CREATE_ENTRY, raise_exception=True)
+@require_GET
+def log_entry_options(request, machine_pk, field):
+    kind = request.GET.get("kind", "")
+    if kind not in FORM_KINDS or field not in OPTION_SEARCHES:
+        raise Http404
+    machine = get_object_or_404(Machine, pk=machine_pk)
+    form = LogEntryForm(machine=machine, kind=LogKind(kind))
+    if field not in form.fields:
+        raise Http404
+    return search_option_ids(request, form.fields[field].queryset, OPTION_SEARCHES[field])
 
 
 @login_required
